@@ -5229,14 +5229,36 @@ function teacherPage(){
     const cBox=el("div");cBox.append(...field("自訂職位名稱",custom));cBox.hidden=true;role.onchange=()=>cBox.hidden=role.value!=="__";
     const show_=()=>{const p=data.players.find(x=>x.n===who.value);if(!p)return;info.textContent="現任職位："+(p.role||"沒有")+"｜老師頒發稱號："+(p.titles||"沒有");const known=ROLES[p.role]||!p.role;role.value=known?p.role||"":"__";custom.value=known?"":p.role;cBox.hidden=known};
     const info=el("p","mute");who.onchange=show_;
-    if(data.players.length){list.push(el("h2",null,"委派職位和頒發稱號"),...field("學生",who),info,...field("職位",role),cBox,btn("儲存職位","opt primary",()=>run("role",{n:who.value,role:role.value==="__"?custom.value.trim():role.value},"職位已更新。").then(()=>scrollTo(0,0))),
-      ...field("頒發稱號",title),btn("頒發","opt",()=>{if(!title.value.trim()){say("請填寫稱號。",false);return}run("title",{n:who.value,title:title.value.trim()},"稱號已頒發。").then(()=>scrollTo(0,0))}));show_()}
+    if(data.players.length){
+      const newName=input("","text",12,"snewname"),newPin=input("0000","text",4,"snewpin");newPin.inputMode="numeric";
+      let delSure=false;
+      const delBtn=btn("刪除這位學生帳號","small",()=>{
+        if(!delSure){delSure=true;delBtn.textContent="再按一次確認刪除（不可復原）";return}
+        run("deleteStudent",{n:who.value},"已刪除學生帳號。").then(()=>scrollTo(0,0));
+      });
+      list.push(el("h2",null,"委派職位和頒發稱號"),...field("學生",who),info,...field("職位",role),cBox,btn("儲存職位","opt primary",()=>run("role",{n:who.value,role:role.value==="__"?custom.value.trim():role.value},"職位已更新。").then(()=>scrollTo(0,0))),
+        ...field("頒發稱號",title),btn("頒發","opt",()=>{if(!title.value.trim()){say("請填寫稱號。",false);return}run("title",{n:who.value,title:title.value.trim()},"稱號已頒發。").then(()=>scrollTo(0,0))}),
+        el("h2",null,"更改學生暱稱／刪除帳號"),
+        el("p","mute","改名會同步更新該生的作答紀錄，並需同時重設 4 位數字密碼（因密碼已加密儲存）。"),
+        ...field("新暱稱（1 至 12 字）",newName),...field("重設 4 位數字密碼",newPin),
+        btn("儲存新暱稱與密碼","opt",()=>{if(!newName.value.trim()||!/^\d{4}$/.test(newPin.value.trim())){say("請填寫新暱稱及 4 位數字密碼。",false);return}run("renameStudent",{oldName:who.value,newName:newName.value.trim(),newPin:newPin.value.trim()},"已更改暱稱與密碼。").then(()=>scrollTo(0,0))}),
+        delBtn);show_();
+    }
     panel.replaceChildren(...list);
   }
   function classTab(){
     const notice=input(data.notice,"text",200,"cnotice"),bname=input(data.boss?data.boss.name:"混淆魔王","text",12,"cboss"),bhp=input(data.boss?data.boss.hp:(ONLINE?3000:400),"number",null,"chp");let sure=false;
+    const tNameIn=input(me?me.n:"老師","text",12,"ctname"),tPinIn=input(me?me.pin:"","password",4,"ctpin");tPinIn.inputMode="numeric";
     const b=data.boss,start_=btn("開設新首領","opt",()=>{if(!sure){sure=true;start_.textContent="再按一次：舊首領進度會重新開始";return}run("boss",{name:bname.value.trim()||"混淆魔王",hp:Math.max(50,Math.min(100000,+bhp.value||3000))},"新首領出現了！").then(()=>scrollTo(0,0))});
     panel.replaceChildren(el("h2",null,"班級公告"),...field("公告（顯示在任務和小島頁）",notice),btn("發佈公告","opt primary",()=>run("notice",{text:notice.value.trim()},"公告已更新。")),
+      el("h2",null,"更改老師暱稱"),el("p","mute","更改後下次請用新暱稱登入（可沿用原密碼或順便改密碼）。"),
+      ...field("新老師暱稱（1 至 12 字）",tNameIn),...field("確認或重設 4 位數字密碼",tPinIn),
+      btn("儲存老師暱稱","opt",async()=>{
+        const nn=tNameIn.value.trim(),np=tPinIn.value.trim();
+        if(!nn||!/^\d{4}$/.test(np)){say("請填寫老師暱稱及 4 位數字密碼。",false);return}
+        const ok=await run("renameTeacher",{newName:nn,newPin:np},"老師暱稱已更新為「"+nn+"」。");
+        if(ok&&me){me.n=nn;me.pin=np;owner=nn;save();try{sessionStorage.setItem("cs-me",JSON.stringify(me))}catch(e){}acct();hud()}
+      }),
       el("h2",null,"全班首領"),el("p","mute",b?"現時："+b.name+"，已受傷害 "+Math.min(b.hp,b.dmg||0)+"／"+b.hp:"未有首領。"),el("p","mute","建議生命：學生人數 × 100，大約可打幾天。"),...field("首領名稱",bname),...field("首領生命",bhp),start_);
   }
   function replyTab(){
