@@ -375,6 +375,16 @@ button.look canvas,.look canvas{width:64px;max-width:none}
 .ob-lock{opacity:.42 !important;filter:grayscale(.7);cursor:not-allowed !important}
 #ob-modal{position:fixed;inset:0;z-index:60;background:rgba(20,32,56,.58);display:flex;align-items:center;justify-content:center;padding:14px}
 #ob-modal-card{max-width:420px;width:100%;background:#fffdf6;padding:18px;border:3px solid var(--line);box-shadow:0 12px 32px rgba(0,0,0,.3);border-radius:10px;text-align:center}
+/* 問答題：清楚顯示問題 → 資料 → 回答＋側邊提示選項 */
+.question{background:#e8f4ff;border-left:5px solid #1668b8;padding:12px 14px;margin:10px 3px;font-size:1.12rem;font-weight:700;line-height:1.55;color:#112d4e;box-shadow:0 -2px 0 var(--line),0 2px 0 var(--line),-2px 0 0 var(--line),2px 0 0 var(--line)}
+.qa-row{display:flex;flex-direction:column;gap:10px;margin:12px 3px;padding:10px;background:#f8fbff;border:2px solid #c8ddf0}
+.qa-main{min-width:0;display:flex;flex-direction:column;gap:6px}
+.qa-main textarea{margin:0;width:100%;min-height:96px}
+.qa-side{min-width:0;background:#fffdf2;border:2px dashed #d9a441;padding:10px;display:flex;flex-direction:column;gap:6px}
+.qa-side .chips{margin:0}
+@media (min-width:680px){
+  .qa-row{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(220px,.9fr);align-items:start;gap:12px}
+}
 </style>
 </head>
 <body>
@@ -720,30 +730,37 @@ function mark(w,a,peeked){
 }
 function dataTable(rows){const tb=el("table");rows.forEach((r,i)=>{const tr=el("tr");r.forEach(c=>tr.append(el(i?"td":"th",null,c)));tb.append(tr)});return tb}
 function form(box,w,typeName,onPass){
-  const out=el("div");let peeked=false;box.append(el("p",null,w.q));
-  if(w.rows)box.append(dataTable(w.rows));
-  const src=el("p",w.rows?"mute":"frame",w.src);src.style.whiteSpace="pre-line";box.append(src);
-  /* 讓寫字／理解較弱的學生可隨時查看彩色分步示範答案（配合防照抄檢查） */
+  const out=el("div");let peeked=false;
+  const qbox=el("div","question");qbox.append(el("strong",null,"問題："),document.createTextNode(w.q));
+  box.append(qbox);
+  if(w.rows||w.src){
+    box.append(el("p","mute","資料："));
+    if(w.rows)box.append(dataTable(w.rows));
+    if(w.src){const src=el("p",w.rows?"mute":"frame",w.src);src.style.whiteSpace="pre-line";box.append(src)}
+  }
+  let demoEl=null;
   if((w.model&&w.model.length)||w.ref){
-    const demo=el("details","src");demo.ontoggle=()=>{if(demo.open)peeked=true};
-    demo.append(el("summary",null,ic("openbook")+" 唔知點落筆？按一下看「彩色分步示範答案」（看完用自己話寫）"),
-      el("p","mute","每種顏色代表一個步驟。先看懂每一步寫甚麼，再用自己的字眼填入下面各格，不要整句照抄："),
+    demoEl=el("details","src");demoEl.ontoggle=()=>{if(demoEl.open)peeked=true};
+    demoEl.append(el("summary",null,ic("openbook")+" 唔知點落筆？看「彩色分步示範答案」"),
+      el("p","mute","每種顏色代表一個步驟，看完用自己的字眼寫，不要整句照抄："),
       baseModelView(w));
-    box.append(demo);
   }
   const d=draft[w.id]||(draft[w.id]=w.boxes.map(()=>""));
   const areas=w.boxes.map(([name,hint,groups],i)=>{
+    const qa=el("div","qa-row"),main=el("div","qa-main"),side=el("div","qa-side");
     const l=el("label","step",name),t=el("textarea");
     l.style.background=stepBgOf(name,i);t.id="a"+i;l.htmlFor=t.id;t.placeholder=hint;t.value=d[i]||"";
     t.oninput=()=>{d[i]=t.value;save();out.replaceChildren()};
-    box.append(l,el("div","mute",hint));
+    main.append(l,t);
+    side.append(el("div","mute","💡 提示："+hint));
     const chips=boxChipsFor(name,hint,groups);
     if(chips.length){
       const row=el("div","chips"+(obActive()===3&&i===0?" ob-glow":""));
       chips.forEach(c=>row.append(btn(c,"chip",()=>insert(t,c))));
-      box.append(el("div","mute","按一下加入詞語："),row);
+      side.append(el("div","mute","按一下加入詞語："),row);
     }
-    box.append(t);return t;
+    if(i===0&&demoEl)side.append(demoEl);
+    qa.append(main,side);box.append(qa);return t;
   });
   box.append(btn("格式提示（第一層）","opt primary"+(obActive()===3?" ob-glow":""),()=>{
     const a=areas.map(x=>x.value.trim()),res=mark(w,a,peeked),score=res.filter(r=>r[0]).length,total=res.length;
@@ -758,7 +775,7 @@ function form(box,w,typeName,onPass){
     const list=el("div");res.forEach((r,i)=>list.append(el("div","fb "+(r[0]?"good":"bad"),(r[0]?" ":" ")+w.boxes[i][0]+(r[0]?"：通過格式提示":"："+r[1]))));
     out.replaceChildren(el("h2",null,"格式提示："+score+"／"+total),el("p","mute","這不是考試分數。電腦只提示字數、指定詞語和有否照抄，內容是否正確、合理，須由老師評分。"),list);
     const answer=a.map((t,i)=>w.boxes[i][0]+"："+t).join("\n");
-    if(score===total){burst(true);wrote(w.id);onPass()}
+    if(score===total){burst(true);clearWriteMissFor(res.map((r,i)=>[r[0],r[1],w.boxes[i][0]]));wrote(w.id);onPass()}
     else out.append(el("p",null,"對照下面彩色示範答案，看看打  那一格少了甚麼步驟或詞語，改好再按格式提示（不要直接照抄示範答案）。"));
     if((w.model&&w.model.length)||w.ref){
       peeked=true;
@@ -4719,7 +4736,7 @@ function mock(q){
     seeModel.append(el("summary",null," 真的唔識寫？展開看「彩色示範答案」（看完必須用自己話寫，照抄最多1星）"),modelView(q));
     mockHelp.append(seeModel);
   }
-  card.append(qbox,sourceBox(q,true),el("p","guide-line"," 自己寫完整答案。分段寫，每段一個要點。"),mockHelp);
+  card.append(qbox,sourceBox(q,true),el("p","guide-line"," 自己寫完整答案。分段寫，每段一個要點。"));
   t.id="mock";t.rows=12;t.maxLength=3500;t.value=d.t||"";t.setAttribute("aria-label","你的答案");t.placeholder="在這裏寫你的答案……";
   const tally_=()=>count.textContent="已寫 "+normT(t.value).length+" 字";
   t.oninput=()=>{d.t=t.value;saveDrafts();tally_();fb.replaceChildren()};tally_();
@@ -4730,7 +4747,9 @@ function mock(q){
     clearInterval(examTick);d.left=null;saveDrafts();
     result(q,"exam",t.value.trim(),list,scoreExam(q,list,filled),filled,()=>{mock(q);scrollTo(0,0)});
   });
-  card.append(t,count,submit,fb,btn("先離開（答案會保留）","opt small",()=>{clearInterval(examTick);saveDrafts();backExam(q)}));
+  const qa=el("div","qa-row"),qaMain=el("div","qa-main"),qaSide=el("div","qa-side");
+  qaMain.append(t,count);qaSide.append(mockHelp);qa.append(qaMain,qaSide);
+  card.append(qa,submit,fb,btn("先離開（答案會保留）","opt small",()=>{clearInterval(examTick);saveDrafts();backExam(q)}));
   view.replaceChildren(card);
   let last=Date.now();
   const show_=()=>{const s=Math.max(0,Math.ceil(d.left));clock.textContent=helpPause()?"暫停中：先按上面「明白了」，倒數才開始":s?" 剩餘 "+Math.floor(s/60)+" 分 "+String(s%60).padStart(2,"0")+" 秒（正在倒數）":" 時間到！可以繼續寫完再交卷。";bar.value=Math.max(0,Math.min(total,d.left));clock.classList.toggle("low",s<60)};
@@ -4738,7 +4757,7 @@ function mock(q){
   examTick=setInterval(()=>{if(!card.isConnected){clearInterval(examTick);return}const now=Date.now();if(!helpPause())d.left=Math.max(0,d.left-(now-last)/1000);last=now;show_();saveDrafts()},1000);
 }
 function result(q,mode,answer,list,stars,filled,again){
-  level=13;if(answer)logWriteMiss(list.map(([ok,msg,k])=>[ok,msg,k?boxName(k):""]));
+  level=13;if(answer){logWriteMiss(list.map(([ok,msg,k])=>[ok,msg,k?boxName(k):""]));if(stars>=2)clearWriteMissFor(list.map(([ok,msg,k])=>[ok,msg,k?boxName(k):""]))}
   const prev=exRec(q.id),shownStars=stars===2&&prev.s===3&&prev.sr?3:stars;
   const aw=awardExam(q,shownStars,mode),card=el("div","card result"),ok=list.filter(x=>x[0]).length,modeName=mode==="exam"?"模擬考試":"跟住做";
   const starEl=el("div","bigstars",starText(shownStars)),leadEl=el("p",null,
@@ -5855,6 +5874,16 @@ function logConfuse(rightT,wrongT){
   pet.mis.r=(pet.mis.r||[]).filter(x=>x!==pair).concat(pair).slice(-15);
   save();
 }
+function clearWriteMissFor(items){
+  if(!pet||!pet.mis||!pet.mis.x)return;
+  let cleared=false;
+  items.forEach(([ok,msg,lbl])=>{
+    if(!ok)return;
+    const k=classifyMiss(msg,lbl);
+    if(pet.mis.x[k]){delete pet.mis.x[k];cleared=true}
+  });
+  if(cleared){save();toast(el("span",null,"✨ 寫作表現達標！對應的盲點紀錄已自動消除"))}
+}
 function logWriteMiss(items){
   if(!pet)return;if(!pet.mis)pet.mis={c:{},r:[],x:{}};
   const hit=new Set();
@@ -5889,9 +5918,16 @@ function practicePair(a,b){
   function step(){
     const wrap=el("div");
     if(idx>=items.length){
-      wrap.append(el("h2",null,ic("check")+" 分辨練習完成（"+okCnt+"／"+items.length+"）"),
+      const need=Math.max(1,items.length-1),passed=okCnt>=need,pair=[a,b].sort().join("｜");
+      if(passed&&pet&&pet.mis&&pet.mis.c&&pet.mis.c[pair]){delete pet.mis.c[pair];save();burst(true)}
+      const doneClose=()=>{closeModal();if(level===11&&meTab===5)mePage()};
+      wrap.append(
+        el("h2",null,ic("check")+" 分辨練習完成（"+okCnt+"／"+items.length+"）"),
+        el("div","fb "+(passed?"good":"bad"),passed?"🎉 太棒了！你已成功分辨「"+a+"」與「"+b+"」，此盲點紀錄已自動消除！":"還差一點點！答對 "+need+"／"+items.length+" 題才可消除此盲點，再試一次吧！"),
         ...(diff?[el("p","frame",diff)]:[]),
-        btn("關閉","opt primary",closeModal));
+        ...(!passed?[btn("再練一次","opt primary",()=>{closeModal();practicePair(a,b)})]:[]),
+        btn("關閉","opt"+(passed?" primary":""),doneClose)
+      );
       modal(wrap);return;
     }
     const [txt,ans,C]=items[idx],fb=el("div");
@@ -5958,12 +5994,15 @@ function weakTab(panel,repaint){
       list.push(box);
     });
   }
-  let sure=false;
-  const resetBtn=btn("清除盲點紀錄，重新統計","small",()=>{
-    if(!sure){sure=true;resetBtn.textContent="再按一次確認清除紀錄";return}
-    pet.mis={c:{},r:[],x:{}};save();repaint();
-  });
-  list.push(resetBtn);
+  list.push(el("p","mute","💡 盲點紀錄不能手動清除；只要完成上方對應練習並達標，該項盲點就會自動消除！"));
+  if(me&&(me.isTeacher||cls.teacher||cls.teacherName)){
+    let sure=false;
+    const resetBtn=btn("老師重設試玩盲點紀錄","small",()=>{
+      if(!sure){sure=true;resetBtn.textContent="再按一次確認清除紀錄";return}
+      pet.mis={c:{},r:[],x:{}};save();repaint();
+    });
+    list.push(resetBtn);
+  }
   panel.replaceChildren(...list);
 }
 
