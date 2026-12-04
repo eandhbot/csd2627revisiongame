@@ -347,39 +347,33 @@ button.site-row.built-ok{background:#e4f8da}button.site-row.locked{background:#e
 @media (min-width:860px) and (min-height:760px){
   .av-wrap{grid-template-columns:214px minmax(0,1fr);gap:16px}
   .stage-row .hero.big,.av-stage.zoom2x .stage-row .hero.big{width:192px}
-#ob-overlay{position:fixed;inset:0;z-index:60;background:rgba(20,32,56,.72);display:flex;align-items:center;justify-content:center;padding:14px;overflow-y:auto}
-#ob-card{max-width:540px;width:100%;max-height:92vh;overflow-y:auto;background:#fffdf6;padding:16px;box-shadow:0 -4px 0 var(--line),0 4px 0 var(--line),-4px 0 0 var(--line),4px 0 0 var(--line),0 14px 36px rgba(0,0,0,.35)}
-.ob-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;padding-bottom:8px;border-bottom:2px dashed #c8d8ec;flex-wrap:wrap}
-.ob-pills{display:flex;gap:6px;flex-wrap:wrap}
-.ob-pill{font-size:.82rem;font-weight:700;padding:3px 8px;background:#e8f1fb;color:#3a5478}
-.ob-pill.on{background:var(--yellow);color:var(--ink)}.ob-pill.done{background:var(--okbg);color:#1d6b34}
 }
 button.look canvas,.look canvas{width:64px;max-width:none}
 
 /* v12：放大／縮小角色——每種螢幕都有明顯分別（整數倍放大保持像素清晰） */
 .av-stage .stage-row .hero.big canvas{image-rendering:pixelated}
 .av-stage.zoom2x .stage-row .hero.big{width:192px}
-#ob-overlay{position:fixed;inset:0;z-index:60;background:rgba(20,32,56,.72);display:flex;align-items:center;justify-content:center;padding:14px;overflow-y:auto}
-#ob-card{max-width:540px;width:100%;max-height:92vh;overflow-y:auto;background:#fffdf6;padding:16px;box-shadow:0 -4px 0 var(--line),0 4px 0 var(--line),-4px 0 0 var(--line),4px 0 0 var(--line),0 14px 36px rgba(0,0,0,.35)}
-.ob-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;padding-bottom:8px;border-bottom:2px dashed #c8d8ec;flex-wrap:wrap}
-.ob-pills{display:flex;gap:6px;flex-wrap:wrap}
-.ob-pill{font-size:.82rem;font-weight:700;padding:3px 8px;background:#e8f1fb;color:#3a5478}
-.ob-pill.on{background:var(--yellow);color:var(--ink)}.ob-pill.done{background:var(--okbg);color:#1d6b34}
 @media (min-width:520px){
   .av-wrap:has(.av-stage.zoom2x){grid-template-columns:222px minmax(0,1fr)}
   .av-stage.zoom2x .stage-row .hero.big{width:192px}
-#ob-overlay{position:fixed;inset:0;z-index:60;background:rgba(20,32,56,.72);display:flex;align-items:center;justify-content:center;padding:14px;overflow-y:auto}
-#ob-card{max-width:540px;width:100%;max-height:92vh;overflow-y:auto;background:#fffdf6;padding:16px;box-shadow:0 -4px 0 var(--line),0 4px 0 var(--line),-4px 0 0 var(--line),4px 0 0 var(--line),0 14px 36px rgba(0,0,0,.35)}
-.ob-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;padding-bottom:8px;border-bottom:2px dashed #c8d8ec;flex-wrap:wrap}
-.ob-pills{display:flex;gap:6px;flex-wrap:wrap}
-.ob-pill{font-size:.82rem;font-weight:700;padding:3px 8px;background:#e8f1fb;color:#3a5478}
-.ob-pill.on{background:var(--yellow);color:var(--ink)}.ob-pill.done{background:var(--okbg);color:#1d6b34}
 }
 @media (min-width:860px) and (min-height:760px){
   .stage-row .hero.big{width:192px}
   .av-wrap:has(.av-stage.zoom2x){grid-template-columns:290px minmax(0,1fr)}
   .av-stage.zoom2x .stage-row .hero.big{width:256px}
 }
+/* 新手教學：置頂醒目引導條＋目標發光高光＋分頁鎖定 */
+#ob-banner{position:sticky;top:4px;z-index:45;margin:8px 0 12px;padding:10px 12px;background:#fff8d6;border:3px solid #d98200;box-shadow:0 4px 12px rgba(217,130,0,.22);border-radius:8px}
+.ob-pills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.ob-pill{font-size:.82rem;font-weight:700;padding:3px 9px;background:#e8f1fb;color:#3a5478;border-radius:4px}
+.ob-pill.on{background:var(--yellow);color:var(--ink);box-shadow:0 0 0 2px #d98200}
+.ob-pill.done{background:var(--okbg);color:#1d6b34}
+.ob-msg{font-weight:700;color:#5a3300;font-size:.95rem;line-height:1.45}
+@keyframes obPulse{0%,100%{box-shadow:0 0 0 3px rgba(255,152,0,.85),0 0 14px rgba(255,152,0,.45)}50%{box-shadow:0 0 0 6px rgba(255,152,0,.95),0 0 22px rgba(255,152,0,.7)}}
+.ob-glow{position:relative;animation:obPulse 1.5s infinite;outline:3px solid #ff9800 !important;outline-offset:2px}
+.ob-lock{opacity:.42 !important;filter:grayscale(.7);cursor:not-allowed !important}
+#ob-modal{position:fixed;inset:0;z-index:60;background:rgba(20,32,56,.58);display:flex;align-items:center;justify-content:center;padding:14px}
+#ob-modal-card{max-width:420px;width:100%;background:#fffdf6;padding:18px;border:3px solid var(--line);box-shadow:0 12px 32px rgba(0,0,0,.3);border-radius:10px;text-align:center}
 </style>
 </head>
 <body>
@@ -391,6 +385,7 @@ button.look canvas,.look canvas{width:64px;max-width:none}
 <nav id="nav" aria-label="關卡"></nav>
 </div>
 <div id="guide"></div>
+<div id="ob-banner" hidden></div>
 <div id="sub" class="subnav"></div>
 <p class="mute" id="subtitle">①至⑦關：經濟全球化｜<span id="stars"></span></p>
 <div id="view" aria-live="polite"></div>
@@ -587,14 +582,23 @@ function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor
 const MENU=[["\n今日",9],["\n打基礎",14],["\n操卷",13],["\n冒險",10],["\n小島",8],["\n我的",11]];
 function chrome(){
   hud();
-  const study=isStudy(level),on=i=>i===14?study||level===6||level===14:i===10?level===10||level===7:i===11?level===11||level===12:level===i;
-  const tab=(box,list,test)=>box.replaceChildren(...list.map(([n,i])=>{const b=btn(n,"",()=>{if(i===13)examTopic=null;go(i)});b.setAttribute("aria-current",test(i));b.dataset.go=i;return b}));
-  tab(nav,MENU,on);
+  const ob=obActive(),study=isStudy(level),on=i=>i===14?study||level===6||level===14:i===10?level===10||level===7:i===11?level===11||level===12:level===i;
+  const tab=(box,list,test,lockMsg)=>box.replaceChildren(...list.map(([n,i])=>{
+    const locked=ob&&!test(i);
+    const b=btn(locked?"🔒 "+n:n,locked?"ob-lock":"",()=>{
+      if(locked){toast(lockMsg);return}
+      if(i===13)examTopic=null;
+      go(i);
+    });
+    b.setAttribute("aria-current",test(i));b.dataset.go=i;return b;
+  }));
+  tab(nav,MENU,on,"請先完成新手教學（步驟 "+ob+"/3）才能解鎖其他功能！");
   const sub=document.getElementById("sub");sub.hidden=!study;
-  tab(sub,study?STUDY.map(i=>[LEVELS[i]+(baseDone(baseId(),i)?" ":""),i]):[],i=>i===level);
+  tab(sub,study?STUDY.map(i=>[LEVELS[i]+(baseDone(baseId(),i)?" ":""),i]):[],i=>i===level,"請先完成目前的新手教學步驟！");
   document.getElementById("subtitle").hidden=!study;
   if(study)baseBar();
   guideBar();
+  obRender(ob);
 }
 function finish(i,once){const t=baseId();if(!baseDone(t,i)){pet.fd[t]=(pet.fd[t]||0)|1<<i;if(t==="t31"&&!done.includes(i))done.push(i);save();reward(20,"lv"+i+(t==="t31"?"":":"+t))}else if(!once)reward(3);chrome()}
 function go(i){stopTimer();stopPoll();closeModal();rollDay();examBusy=false;curHelp=null;level=i;chrome();view.replaceChildren();[learn,()=>quiz(base().mt,1,"這個例子最能說明哪個概念？"),()=>quiz(base().fl,2,"哪個概念詞最適合填入空格？"),lesson,build,write,news,arena,islandPage,tasksPage,adventurePage,mePage,teacherPage,examPage,basePage,fix,stakePage,sourcePage,dilemmaPage][i]();}
@@ -619,7 +623,7 @@ function quiz(list,lv,ask){
   let queue=shuffle(list),n=0,first=0;const total=list.length,retried=new Set();
   (function draw(){
     if(!queue.length){finish(lv);view.replaceChildren(el("div","fb good","過關！"+total+" 題中，第一次就答對 "+first+" 題。"),next(),btn("再玩一次","opt",()=>go(lv)));return}
-    const item=queue[0],[text,ans]=item,box=el("div","card");
+    const item=queue[0],[text,ans]=item,box=el("div","card"+(obActive()===2?" ob-glow":""));
     box.append(el("p","mute","已完成 "+n+"／"+total+"｜"+ask),el("p",null,text));
     const ban=NOT_OPT[text]||[],pool=C.map((_,i)=>i).filter(i=>i!==ans&&!ban.includes(C[i].t));
     const rival=pool.filter(i=>pairsOf(C[ans].t).some(([o])=>o===C[i].t));
@@ -632,7 +636,12 @@ function quiz(list,lv,ask){
           box.querySelectorAll(".opt").forEach(x=>x.disabled=true);b.classList.add("ok");burst();if(!missed)tally("right");
           queue.shift();
           if(missed){queue.push(item);retried.add(item)}else{n++;if(!retried.has(item))first++}
-          fb.replaceChildren(el("div","fb good"," 正確。"+C[ans].t+"："+C[ans].m+(missed?"（這題稍後再考你一次）":"")),btn("繼續","opt primary",draw));
+          if(obActive()===2){
+            pet.got["ob:q1"]=1;save();
+            fb.replaceChildren(el("div","fb good"," 正確！"+C[ans].t+"："+C[ans].m),btn("下一步：體驗免打字寫作 →","opt primary ob-glow",()=>obGo(3)));
+          }else{
+            fb.replaceChildren(el("div","fb good"," 正確。"+C[ans].t+"："+C[ans].m+(missed?"（這題稍後再考你一次）":"")),btn("繼續","opt primary",draw));
+          }
         }else{
           missed=true;b.disabled=true;b.classList.add("no");logConfuse(C[ans].t,C[k].t);
           const diff=(pairsOf(C[ans].t).find(([o])=>o===C[k].t)||[])[1];
@@ -729,14 +738,19 @@ function form(box,w,typeName,onPass){
     box.append(l,el("div","mute",hint));
     const chips=boxChipsFor(name,hint,groups);
     if(chips.length){
-      const row=el("div","chips");
+      const row=el("div","chips"+(obActive()===3&&i===0?" ob-glow":""));
       chips.forEach(c=>row.append(btn(c,"chip",()=>insert(t,c))));
       box.append(el("div","mute","按一下加入詞語："),row);
     }
     box.append(t);return t;
   });
-  box.append(btn("格式提示（第一層）","opt primary",()=>{
+  box.append(btn("格式提示（第一層）","opt primary"+(obActive()===3?" ob-glow":""),()=>{
     const a=areas.map(x=>x.value.trim()),res=mark(w,a,peeked),score=res.filter(r=>r[0]).length,total=res.length;
+    if(obActive()===3){
+      const chars=a.reduce((s,x)=>s+normT(x).length,0);
+      if(chars<8){toast("先點選上面 2 至 3 個詞語按鈕試試看！");return}
+      pet.got["ob:done"]=1;delete pet.got["ob:step"];gain({gold:180,fruit:10,xp:30});save();burst(true);chrome();obCelebrate();
+    }
     if(a.some(Boolean))logWriteMiss(res.map((r,i)=>[r[0],r[1],w.boxes[i][0]]));
     const missedTxt=res.map((r,i)=>r[0]?null:w.boxes[i][0]+"（"+r[1]+"）").filter(Boolean);
     const checkDetail=score+"／"+total+(missedTxt.length?"｜待改善："+missedTxt.join("；"):"（格式全過）");
@@ -2472,7 +2486,13 @@ let gearSlot="body",gearJob="all",tryWear=null,tryFa=null,stageZoom=false,dressS
 function pay(n){if(pet.gold<n)return false;pet.gold-=n;pet.spent+=n;return true}
 function mePage(){
   const wrap=el("div"),head=el("div","card"),tabs=el("div","row tabs"),panel=el("div","card");
-  [" 角色"," 裝備",ic("sparkle")+" 時裝"," 道具"," 稱號",ic("magnify")+" 弱點"].forEach((t,k)=>tabs.append(btn(t,"",()=>{navMark();meTab=k;paint()})));
+  [" 角色"," 裝備",ic("sparkle")+" 時裝"," 道具"," 稱號",ic("magnify")+" 弱點"].forEach((t,k)=>{
+    const locked=obActive()===1&&k!==0;
+    tabs.append(btn(locked?"🔒 "+t:t,locked?"ob-lock":"",()=>{
+      if(locked){toast("請先完成步驟 1：設計並確認你的角色！");return}
+      navMark();meTab=k;paint();
+    }));
+  });
   const slot=el("div");wrap.append(head,tabs,panel,slot);view.replaceChildren(wrap);
   function top(){
     const p=perks(),L=lvInfo(pet.xp),row=el("div","profile"),info=el("div"),bar=el("progress"),stats=el("div","stats"),role=classData().role;
@@ -2525,7 +2545,7 @@ function mePage(){
       [...groups.children].forEach((b,k)=>{b.className="small"+(k===lookGroup?" primary":"");b.setAttribute("aria-pressed",k===lookGroup)});
     }
     LOOKS.forEach(([n],k)=>{const b=btn(n,"small",()=>{lookGroup=k;dressScroll.look=0;options()});b.dataset.group=k;groups.append(b)});
-    const done_=btn(pet.made?"完成，去看今日任務":"就用這個角色，開始冒險","opt primary",()=>{pet.made=true;save();go(9)});done_.id="look-done";
+    const done_=btn(pet.made?"完成，去看今日任務":"就用這個角色，開始冒險","opt primary"+(obActive()===1?" ob-glow":""),()=>{pet.made=true;save();if(obActive()===1)obGo(2);else go(9)});done_.id="look-done";
     const box=el("div","av-wrap"),right=el("div","dress-right"),topBar=el("div","dress-controls");
     topBar.append(groups);right.append(topBar,controls,done_);box.append(stageSlot,right);
     keepScroll("look",controls);
@@ -6492,86 +6512,61 @@ function dilemmaPage(){
   view.replaceChildren(box);
 }
 
-/* ===== 1 分鐘互動式新手教學（正中央專注大卡片：建角色 → 答 1 題 → 免打字寫作） ===== */
+/* ===== 1 分鐘強制新手教學（原介面操作 ＋ 置頂引導條 ＋ 鎖死其他分頁；老師模式不觸發） ===== */
 function obActive(){
   if(!pet||pet.got["ob:done"])return 0;
   if(me&&(me.isTeacher||cls.teacher||cls.teacherName))return 0;
   if(pet.cnt.right>=5||pet.cnt.long>=1){pet.got["ob:done"]=1;return 0}
   return +pet.got["ob:step"]||0;
 }
-function obClose(){const o=document.getElementById("ob-overlay");if(o)o.remove()}
-function obRender(st){
-  obClose();
-  if(!st)return;
-  const ov=el("div"),card=el("div"),head=el("div","ob-head"),pills=el("div","ob-pills"),body=el("div");
-  ov.id="ob-overlay";card.id="ob-card";card.setAttribute("role","dialog");card.setAttribute("aria-modal","true");
-  ["① 建角色","② 答 1 題","③ 免打字寫作"].forEach((t,i)=>{
-    const k=i+1,sp=el("span","ob-pill"+(st===k?" on":st>k?" done":""),t);
-    pills.append(sp);
-  });
-  const skip=btn("略過教學","small",()=>{pet.got["ob:done"]=1;delete pet.got["ob:step"];save();obClose();go(9)});
-  skip.style.margin="0";skip.style.minHeight="34px";skip.style.padding="2px 8px 4px";skip.style.fontSize=".8rem";
-  head.append(pills,skip);card.append(head,body);ov.append(card);document.body.append(ov);
-
-  if(st===1){
-    const prev=el("div");prev.style.textAlign="center";
-    const drawPrev=()=>{const c=avatarCanvas(pet.av,[]);const big=cv(64,80);big.getContext("2d").drawImage(c,0,0);big.style.cssText="width:96px;height:120px;image-rendering:pixelated";prev.replaceChildren(big)};
-    const jSel=select(JOBS.map((jb,i)=>[String(i),jb.n+"（"+jb.d+"）"]),"objob");jSel.value=String(pet.av.j||0);
-    jSel.onchange=()=>{pet.av.j=+jSel.value;save();drawPrev();hud()};
-    const skRow=el("div","picks"),hcRow=el("div","picks"),hrRow=el("div","row");
-    SKIN.forEach((col,k)=>{const b=btn(SKIN_N[k],"swatch",()=>{pet.av.s=k;save();drawPrev();hud()});b.style.background=col;skRow.append(b)});
-    HAIRC.forEach(([nm,col],k)=>{const b=btn(nm,"swatch",()=>{pet.av.c=k;save();drawPrev();hud()});b.style.background=col;if(k<2||k===4||k===7)b.style.color="#fff";hcRow.append(b)});
-    HAIR.forEach((nm,k)=>{const b=btn(nm,"small",()=>{pet.av.h=k;save();drawPrev();hud()});hrRow.append(b)});
-    drawPrev();
-    body.append(el("h2",null,"歡迎來到公民科闖關！先設計你的角色"),
-      el("p","mute","完成 3 步新手任務即送 180 金幣買新衫＋10 能量果！"),
-      prev,...field("揀一個職業",jSel),el("p","mute","膚色："),skRow,el("p","mute","髮型："),hrRow,el("p","mute","髮色："),hcRow,
-      btn("選好了！下一步：試答 1 題賺金幣 →","opt primary",()=>{pet.made=true;save();obGo(2)}));
-  }else if(st===2){
-    const B_=base(),C=B_.c,item=B_.mt[0]||["香港回歸後保持原有的資本主義制度。",0],[qTxt,ans]=item;
-    const pool=C.map((_,i)=>i).filter(i=>i!==ans);
-    const opts=shuffle([ans,...shuffle(pool).slice(0,2)]),fb=el("div");
-    body.append(el("h2",null,"試玩「打基礎」：答對 1 題即賺金幣！"),
-      el("p","frame",qTxt),el("p",null,"這個例子最能說明哪個概念？"));
-    opts.forEach(k=>{
-      const b=btn(C[k].t,"opt ans",()=>{
-        if(k===ans){
-          body.querySelectorAll(".ans").forEach(x=>x.disabled=true);b.classList.add("ok");
-          pet.got["ob:q1"]=1;tally("right");gain({gold:20,w:10});save();burst();
-          fb.replaceChildren(el("div","fb good"," 答對了！即時賺到 20 金幣＋10 木材！"),
-            btn("下一步：試試超簡單的免打字寫作 →","opt primary",()=>obGo(3)));
-        }else{
-          b.disabled=true;b.classList.add("no");
-          fb.replaceChildren(el("div","fb bad"," 再想想。「"+C[k].t+"」是指："+C[k].m));
-        }
-      });
-      body.append(b);
-    });
-    body.append(fb);
-  }else if(st===3){
-    const ta=el("textarea"),fb=el("div"),chips=el("div","chips");
-    ta.rows=3;ta.id="ob-ta";ta.placeholder="不用自己打字，直接按上面詞語按鈕就會填進來……";
-    ["這反映","跨國企業","進行國際分工，","由於在當地聘請工人，","從而增加就業機會。"].forEach(w=>chips.append(btn(w,"chip",()=>insert(ta,w))));
-    const claim=btn("完成新手教學！領取 180 金幣＋10 能量果","opt primary",()=>{
-      if(normT(ta.value).length<8){fb.replaceChildren(el("div","fb bad","先按上面 2 至 3 個詞語按鈕試試看！"));return}
-      pet.got["ob:done"]=1;delete pet.got["ob:step"];
-      gain({gold:180,fruit:10,xp:30});save();burst(true);
-      const loot=el("div","loot");loot.append(amount("gold","+180"),amount("fruit","+10"),amount("xp","+30"));
-      body.replaceChildren(el("h2",null,ic("party")+" 恭喜完成新手教學！"),
-        el("p",null,"你已學會怎樣賺資源和用詞語按鈕寫答案！"),
-        loot,
-        btn("馬上去「時裝」買第一件新衣服！","opt primary",()=>{obClose();meTab=2;go(11)}),
-        btn("進入「今日」開始學習","opt",()=>{obClose();go(9)}));
-    });
-    body.append(el("h2",null,"最後一步：體驗免打字寫作"),
-      el("p","frame","題目：跨國企業到當地設廠，如何為當地帶來經濟機會？"),
-      el("div","mute","點選下面詞語按鈕（按一下就加入）："),chips,ta,claim,fb);
-  }
+function obClose(){
+  const b=document.getElementById("ob-banner");
+  if(b){b.hidden=true;b.replaceChildren()}
+  const m=document.getElementById("ob-modal");
+  if(m)m.remove();
 }
-function obGo(step){pet.got["ob:step"]=step;save();obRender(step)}
+function obRender(st){
+  const b=document.getElementById("ob-banner");
+  if(!b)return;
+  if(!st){b.hidden=true;b.replaceChildren();return}
+  b.hidden=false;
+  const pills=el("div","ob-pills");
+  ["① 建角色","② 答 1 題","③ 免打字寫作"].forEach((t,i)=>{
+    const k=i+1;
+    pills.append(el("span","ob-pill"+(st===k?" on":st>k?" done":""),t));
+  });
+  const tips=[
+    "",
+    "👇 步驟 1/3：在下方設計你的角色，選好後按發光的「就用這個角色，開始冒險」",
+    "👇 步驟 2/3：試著答對 1 題「配例子」，馬上賺資源！",
+    "👇 步驟 3/3：點選下方發光的「詞語按鈕」組成句子，再按「格式提示（第一層）」即可解鎖全部功能！"
+  ];
+  b.replaceChildren(pills,el("div","ob-msg",tips[st]||""));
+}
+function obCelebrate(){
+  const old=document.getElementById("ob-modal");if(old)old.remove();
+  const ov=el("div"),card=el("div"),loot=el("div","loot");
+  ov.id="ob-modal";card.id="ob-modal-card";card.setAttribute("role","dialog");card.setAttribute("aria-modal","true");
+  loot.style.justifyContent="center";loot.style.margin="12px 0";
+  loot.append(amount("gold","+180"),amount("fruit","+10"),amount("xp","+30"));
+  card.append(
+    el("h2",null,ic("party")+" 恭喜完成新手教學！"),
+    el("p",null,"已解鎖全部關卡、小島與時裝功能！"),
+    loot,
+    btn("馬上去「時裝」買第一件新衣服！","opt primary",()=>{ov.remove();meTab=2;go(11)}),
+    btn("開始自由探索","opt",()=>{ov.remove();go(9)})
+  );
+  ov.append(card);document.body.append(ov);
+}
+function obGo(step){
+  pet.got["ob:step"]=step;save();
+  if(step===1){meTab=0;go(11)}
+  else if(step===2){go(1)}
+  else if(step===3){ti=0;qi=0;go(5)}
+}
 function maybeStartOnboarding(){
-  if(pet.got["ob:done"]||(me&&(me.isTeacher||cls.teacher||cls.teacherName)))return false;
-  if(pet.cnt.right>=5||pet.cnt.long>=1){pet.got["ob:done"]=1;save();return false}
+  if(pet.got["ob:done"]||(me&&(me.isTeacher||cls.teacher||cls.teacherName))){obClose();return false}
+  if(pet.cnt.right>=5||pet.cnt.long>=1){pet.got["ob:done"]=1;save();obClose();return false}
   const st=pet.made?(pet.got["ob:q1"]?3:2):1;
   obGo(st);return true;
 }
