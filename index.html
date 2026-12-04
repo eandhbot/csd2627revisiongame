@@ -1442,9 +1442,9 @@ const SLOTS={body:"衣服",hand:"手持工具",head:"頭飾",face:"面部",back:
 /* ===== 時裝：純外觀的疊加效果（衣服、翅膀、面飾、頭飾、頸飾、特效） ===== */
 const FSLOT={cloth:"衣服",wings:"翅膀",face:"面飾",head:"頭飾",neck:"頸飾",aura:"特效"};
 const FASH=[
-  ["f_track","活力運動套裝（運動風）","cloth",160],["f_jersey","校園籃球背心（運動風）","cloth",150],["f_tennis","網球百褶套裝（運動風）","cloth",180],
-  ["f_dress_pk","草莓蝴蝶結裙（淑女風）","cloth",200],["f_lace_bl","學院風百褶裙（淑女風）","cloth",200],["f_floral","春日碎花長裙（淑女風）","cloth",220],
-  ["f_hoodie","街頭連帽衛衣（潮流風）","cloth",190],["f_denim","潮流牛仔吊帶（潮流風）","cloth",200],["f_varsity","美式棒球外套（潮流風）","cloth",220],["f_y2k","甜酷泡泡袖裝（潮流風）","cloth",210],
+  ["f_track","活力運動套裝","cloth",160],["f_jersey","校園籃球背心","cloth",150],["f_tennis","網球百褶套裝","cloth",180],
+  ["f_dress_pk","草莓蝴蝶結裙","cloth",200],["f_lace_bl","學院風百褶裙","cloth",200],["f_floral","春日碎花長裙","cloth",220],
+  ["f_hoodie","街頭連帽衛衣","cloth",190],["f_denim","潮流牛仔吊帶","cloth",200],["f_varsity","美式棒球外套","cloth",220],["f_y2k","甜酷泡泡袖裝","cloth",210],
   ["f_angel","天使之翼","wings",300],["f_fly","蝴蝶翅膀","wings",320],["f_bat","暗夜蝠翼","wings",320],["f_fairy","精靈薄翼","wings",360],
   ["f_shade","墨鏡","face",150],["f_round","粉紅圓框眼鏡","face",140],["f_whisk","貓咪鬍鬚","face",100],
   ["f_halo","天使光環","head",200],["f_catband","貓耳髮箍","head",180],["f_flower","花冠","head",200],["f_star","星星髮夾","head",120],
@@ -1455,19 +1455,17 @@ const MIR=pts=>pts.map(([x,y])=>[62-x,y]);
 const WG=(g,pts,c)=>{P(g,pts,c);P(g,MIR(pts),c)};
 const HT=(g,x,y,c)=>{[[0,0],[2,0],[-1,1],[0,1],[1,1],[2,1],[3,1],[0,2],[1,2],[2,2],[1,3]].forEach(([dx,dy])=>R(g,x+dx,y+dy,1,1,c))};
 const FD={
-  /* 運動風 */
-  f_track:g=>{P(g,[[16,45],[47,45],[49,61],[14,61]],"#4aa8f0");R(g,27,45,9,16,"#ffffff");R(g,20,46,2,14,"#ffffff");R(g,41,46,2,14,"#ffffff");R(g,15,49,4,10,"#3688d0");R(g,44,49,4,10,"#3688d0");R(g,21,61,9,10,"#2b3a55");R(g,33,61,9,10,"#2b3a55");R(g,22,62,1,8,"#fff");R(g,40,62,1,8,"#fff")},
-  f_jersey:g=>{P(g,[[20,45],[43,45],[44,61],[19,61]],"#ff7a2b");R(g,22,45,19,2,"#fff");R(g,29,49,5,7,"#fff");R(g,30,50,3,5,"#ff7a2b");R(g,20,61,10,9,"#2b3a55");R(g,33,61,10,9,"#2b3a55");R(g,21,67,8,2,"#ffd23f");R(g,34,67,8,2,"#ffd23f")},
-  f_tennis:g=>{P(g,[[18,45],[45,45],[46,57],[17,57]],"#52c466");R(g,27,45,9,4,"#fff");R(g,29,49,5,3,"#fff");P(g,[[18,57],[45,57],[50,67],[13,67]],"#ffffff");[18,24,31,38,44].forEach(x=>R(g,x,58,1,9,"#c8dce8"))},
-  /* 淑女風 */
-  f_dress_pk:g=>{P(g,[[18,45],[45,45],[43,56],[20,56]],"#ff8cb4");R(g,25,45,13,3,"#fff");R(g,28,48,7,3,"#ff4f7b");P(g,[[20,56],[43,56],[52,70],[11,70]],"#ffb3cf");R(g,13,68,37,2,"#fff");[[17,59],[31,61],[43,59]].forEach(([x,y])=>R(g,x,y,2,2,"#ff4f7b"))},
-  f_lace_bl:g=>{P(g,[[17,45],[46,45],[45,57],[18,57]],"#2d4a7a");P(g,[[25,45],[38,45],[31,52]],"#fff");R(g,29,47,5,3,"#e8435a");P(g,[[18,57],[45,57],[50,69],[13,69]],"#b83a4a");[19,26,33,40].forEach(x=>R(g,x,58,2,10,"#2d4a7a"));R(g,14,65,35,2,"#ffd23f")},
-  f_floral:g=>{E(g,17,48,4,5,"#ffe48f");E(g,46,48,4,5,"#ffe48f");P(g,[[20,45],[43,45],[51,71],[12,71]],"#c8b6ff");R(g,25,45,13,3,"#fff");[[24,52],[36,54],[20,62],[32,65],[42,61]].forEach(([x,y])=>{R(g,x,y,2,2,"#ff94b8");R(g,x+1,y+1,1,1,"#fff3a0")})},
-  /* 時下潮流服裝 */
-  f_hoodie:g=>{P(g,[[14,45],[49,45],[50,62],[13,62]],"#b89cf2");R(g,22,45,19,4,"#9b7ae8");R(g,27,49,1,6,"#fff");R(g,35,49,1,6,"#fff");R(g,23,55,17,5,"#9b7ae8");R(g,19,62,10,11,"#3f485e");R(g,34,62,10,11,"#3f485e");R(g,19,66,3,4,"#525e78");R(g,41,66,3,4,"#525e78")},
-  f_denim:g=>{P(g,[[17,45],[46,45],[47,57],[16,57]],"#ffffff");P(g,[[21,46],[25,46],[25,53],[38,53],[38,46],[42,46],[44,69],[19,69]],"#4e7ec2");R(g,23,54,17,6,"#3d68a8");R(g,24,52,2,2,"#ffd23f");R(g,37,52,2,2,"#ffd23f");R(g,20,64,9,6,"#4e7ec2");R(g,34,64,9,6,"#4e7ec2")},
-  f_varsity:g=>{P(g,[[15,45],[48,45],[49,61],[14,61]],"#a82838");R(g,14,47,5,13,"#f5f0e1");R(g,44,47,5,13,"#f5f0e1");R(g,30,46,3,14,"#f5f0e1");R(g,23,50,4,4,"#fff");R(g,20,61,10,11,"#4a7ab8");R(g,33,61,10,11,"#4a7ab8")},
-  f_y2k:g=>{E(g,16,47,4,4,"#ff8ab8");E(g,47,47,4,4,"#ff8ab8");P(g,[[19,45],[44,45],[43,55],[20,55]],"#2b2b3a");R(g,26,47,11,4,"#ff8ab8");P(g,[[20,57],[43,57],[47,72],[16,72]],"#3f485e");R(g,30,57,3,15,"#2b2b3a");R(g,21,57,21,2,"#c9d2e4")},
+  f_track:(g,sk)=>{const s=sk||"#ffe3c8",tr=c=>P(g,[[23,43],[40,43],[42,61],[21,61]],c),ar=c=>{P(g,[[22,44],[25,46],[19,56],[15,54]],c);P(g,[[41,44],[38,46],[44,56],[48,54]],c);E(g,16,58,3,3,s);E(g,47,58,3,3,s)};
+    tr("#4aa8f0");ar("#4aa8f0");R(g,29,43,5,18,"#fff");R(g,27,43,9,2,"#2b5ea8");R(g,20,60,23,2,"#2b5ea8");R(g,21,62,9,7,"#2b3a55");R(g,33,62,9,7,"#2b3a55");R(g,22,63,1,5,"#fff");R(g,40,63,1,5,"#fff")},
+  f_jersey:(g,sk)=>{const s=sk||"#ffe3c8";P(g,[[23,43],[40,43],[42,61],[21,61]],"#ff7a2b");P(g,[[22,44],[25,46],[19,56],[15,54]],s);P(g,[[41,44],[38,46],[44,56],[48,54]],s);E(g,16,58,3,3,s);E(g,47,58,3,3,s);R(g,26,43,11,2,"#fff");R(g,29,48,5,7,"#fff");R(g,30,49,3,5,"#ff7a2b");R(g,21,61,9,7,"#2b3a55");R(g,33,61,9,7,"#2b3a55");R(g,22,66,7,1,"#ffd23f");R(g,34,66,7,1,"#ffd23f")},
+  f_tennis:(g,sk)=>{const s=sk||"#ffe3c8";P(g,[[23,43],[40,43],[41,57],[22,57]],"#52c466");P(g,[[22,44],[25,46],[21,52],[17,50]],"#52c466");P(g,[[41,44],[38,46],[42,52],[46,50]],"#52c466");P(g,[[20,51],[22,53],[19,57],[15,55]],s);P(g,[[43,51],[41,53],[44,57],[48,55]],s);E(g,16,58,3,3,s);E(g,47,58,3,3,s);R(g,28,43,7,4,"#fff");P(g,[[21,57],[42,57],[45,65],[18,65]],"#fff");[22,27,31,36,40].forEach(x=>R(g,x,58,1,7,"#c8dce8"))},
+  f_dress_pk:(g,sk)=>{const s=sk||"#ffe3c8";P(g,[[23,43],[40,43],[41,56],[22,56]],"#ff8cb4");P(g,[[22,44],[25,46],[20,52],[16,50]],"#ffb3cf");P(g,[[41,44],[38,46],[43,52],[47,50]],"#ffb3cf");P(g,[[20,51],[22,53],[19,57],[15,55]],s);P(g,[[43,51],[41,53],[44,57],[48,55]],s);E(g,16,58,3,3,s);E(g,47,58,3,3,s);R(g,26,43,11,3,"#fff");R(g,29,46,5,3,"#ff4f7b");P(g,[[22,56],[41,56],[46,66],[17,66]],"#ffb3cf");R(g,18,64,27,2,"#fff")},
+  f_lace_bl:(g,sk)=>{const s=sk||"#ffe3c8";P(g,[[23,43],[40,43],[41,57],[22,57]],"#2d4a7a");P(g,[[22,44],[25,46],[19,56],[15,54]],"#2d4a7a");P(g,[[41,44],[38,46],[44,56],[48,54]],"#2d4a7a");E(g,16,58,3,3,s);E(g,47,58,3,3,s);P(g,[[27,43],[36,43],[31,50]],"#fff");R(g,29,45,5,3,"#e8435a");P(g,[[21,57],[42,57],[45,66],[18,66]],"#b83a4a");[22,28,34,40].forEach(x=>R(g,x,58,2,8,"#2d4a7a"))},
+  f_floral:(g,sk)=>{const s=sk||"#ffe3c8";P(g,[[23,43],[40,43],[41,56],[22,56]],"#c8b6ff");E(g,21,46,3,3,"#ffe48f");E(g,42,46,3,3,"#ffe48f");P(g,[[20,49],[22,51],[19,57],[15,55]],s);P(g,[[43,49],[41,51],[44,57],[48,55]],s);E(g,16,58,3,3,s);E(g,47,58,3,3,s);R(g,26,43,11,2,"#fff");P(g,[[22,56],[41,56],[46,67],[17,67]],"#c8b6ff");[[25,58],[36,60],[22,63],[31,64],[40,62]].forEach(([x,y])=>{R(g,x,y,2,2,"#ff94b8");R(g,x+1,y+1,1,1,"#fff3a0")})},
+  f_hoodie:(g,sk)=>{const s=sk||"#ffe3c8";P(g,[[22,43],[41,43],[43,61],[20,61]],"#b89cf2");P(g,[[22,44],[25,46],[19,56],[15,54]],"#b89cf2");P(g,[[41,44],[38,46],[44,56],[48,54]],"#b89cf2");E(g,16,58,3,3,s);E(g,47,58,3,3,s);R(g,25,43,13,3,"#9b7ae8");R(g,28,46,1,5,"#fff");R(g,34,46,1,5,"#fff");R(g,25,53,13,5,"#9b7ae8");R(g,21,61,9,9,"#3f485e");R(g,33,61,9,9,"#3f485e")},
+  f_denim:(g,sk)=>{const s=sk||"#ffe3c8";P(g,[[23,43],[40,43],[41,55],[22,55]],"#fff");P(g,[[22,44],[25,46],[19,56],[15,54]],"#fff");P(g,[[41,44],[38,46],[44,56],[48,54]],"#fff");E(g,16,58,3,3,s);E(g,47,58,3,3,s);R(g,25,43,3,9,"#4e7ec2");R(g,35,43,3,9,"#4e7ec2");P(g,[[23,51],[40,51],[42,65],[21,65]],"#4e7ec2");R(g,26,50,2,2,"#ffd23f");R(g,35,50,2,2,"#ffd23f");R(g,21,63,9,6,"#4e7ec2");R(g,33,63,9,6,"#4e7ec2")},
+  f_varsity:(g,sk)=>{const s=sk||"#ffe3c8";P(g,[[23,43],[40,43],[42,61],[21,61]],"#a82838");P(g,[[22,44],[25,46],[19,56],[15,54]],"#f5f0e1");P(g,[[41,44],[38,46],[44,56],[48,54]],"#f5f0e1");E(g,16,58,3,3,s);E(g,47,58,3,3,s);R(g,30,44,3,16,"#f5f0e1");R(g,24,49,4,4,"#fff");R(g,21,61,9,9,"#4a7ab8");R(g,33,61,9,9,"#4a7ab8")},
+  f_y2k:(g,sk)=>{const s=sk||"#ffe3c8";P(g,[[23,43],[40,43],[41,54],[22,54]],"#2b2b3a");E(g,21,46,3,3,"#ff8ab8");E(g,42,46,3,3,"#ff8ab8");P(g,[[20,49],[22,51],[19,57],[15,55]],s);P(g,[[43,49],[41,51],[44,57],[48,55]],s);E(g,16,58,3,3,s);E(g,47,58,3,3,s);R(g,27,46,9,4,"#ff8ab8");P(g,[[21,55],[42,55],[43,69],[20,69]],"#3f485e");R(g,30,55,3,14,"#2b2b3a");R(g,22,55,19,2,"#c9d2e4")},
   f_angel:g=>{WG(g,[[20,40],[8,22],[1,24],[0,35],[4,46],[11,54],[20,52]],"#ffffff");WG(g,[[20,42],[9,30],[4,33],[6,43],[12,50],[20,49]],"#dfeaff");R(g,6,38,1,6,"#fff");R(g,56,38,1,6,"#fff")},
   f_fly:g=>{WG(g,[[20,38],[6,10],[0,20],[3,40],[20,46]],"#ff9ccf");WG(g,[[20,46],[4,50],[6,64],[18,58],[22,52]],"#ffc6ea");[[8,24],[14,34],[10,58]].forEach(([x,y])=>{E(g,x,y,2,2,"#fff");E(g,62-x,y,2,2,"#fff")})},
   f_bat:g=>{WG(g,[[20,40],[8,26],[0,32],[5,38],[0,47],[7,49],[11,57],[15,51],[20,53]],"#5a3a8a");[[8,34],[11,45],[15,40]].forEach(([x,y])=>{R(g,x,y,1,10,"#3a2460");R(g,62-x,y,1,10,"#3a2460")})},
@@ -2224,8 +2222,9 @@ function avatarCanvas(avIn,wear,ex,fa){
   fsl("wings").forEach(i=>layer(g=>FD[i](g)));
   layer(g=>hairBack(g,HM[a.h],hc),shade(hc,.6));
   layer(g=>legs(g,jj<0?a.j:jj,skin));
-  layer(g=>outfit(g,jj,jj<0?cloth:JOBCOL[jj],skin));
-  fsl("cloth").forEach(i=>layer(g=>FD[i](g)));
+  const fCloth=fsl("cloth");
+  if(fCloth.length)fCloth.forEach(i=>layer(g=>FD[i](g,skin)));
+  else layer(g=>outfit(g,jj,jj<0?cloth:JOBCOL[jj],skin));
   gear([...(has("robe")?[["robe",5,28,8]]:[]),...(has("armor")?[["armor",5,28,8]]:[]),...worn("body",5,28,8)]);
   fsl("neck").forEach(i=>layer(g=>FD[i](g)));
   layer(g=>{[-1,1].forEach(s=>{const x=CX+s*17,pk=mix(skin,"#e8607a",.3);
@@ -2426,9 +2425,16 @@ function levelUp(a,b){
 }
 function hud(){
   const h=document.getElementById("hud");if(!h||!pet)return;
-  const key=JSON.stringify([pet.xp,pet.gold,pet.fruit,pet.av,pet.wear,pet.title,me&&me.n]);if(h.dataset.k===key)return;h.dataset.k=key;
-  const L=lvInfo(pet.xp),face=el("button","face"),mid=el("div","hud-mid"),bar=el("progress","xpbar");
+  const isT=!!(me&&(me.isTeacher||cls.teacher||cls.teacherName));
+  const key=JSON.stringify([isT,pet.xp,pet.gold,pet.fruit,pet.av,pet.wear,pet.title,me&&me.n]);if(h.dataset.k===key)return;h.dataset.k=key;
+  const face=el("button","face"),mid=el("div","hud-mid");
   face.type="button";face.setAttribute("aria-label","我的角色");face.append(avatarCanvas(pet.av,wearList()));face.onclick=()=>go(11);
+  if(isT){
+    mid.append(el("strong",null,"老師管理模式"+(me&&me.className?"｜"+me.className:"")),el("div","mute","點選「老師後台」批改作答、派任務及匯出成績"));
+    h.replaceChildren(face,mid,btn("進入老師後台","small primary",()=>go(12)));
+    return;
+  }
+  const L=lvInfo(pet.xp),bar=el("progress","xpbar");
   bar.max=L.need;bar.value=L.left;bar.setAttribute("aria-label","經驗值 "+L.left+"／"+L.need);
   mid.append(el("strong",null,"Lv "+L.lv+" "+rankOf(L.lv)),el("div","mute",(pet.title?"「"+pet.title+"」":"")+"經驗 "+L.left+"／"+L.need),bar);
   const money=el("div","hud-money");money.append(amount("gold",pet.gold),amount("fruit",pet.fruit));
@@ -2514,7 +2520,8 @@ function mePage(){
       const box=el("div","item"),own=pet.fa.own[id],on=pet.fa.wear[sl]===id,trying=tryFa&&tryFa[sl]===id,c=cv(64,80,"art");
       c.getContext("2d").drawImage(avatarCanvas(pet.av,[],null,[id]),0,0);c.style.cssText="width:64px;height:80px;image-rendering:pixelated";c.dataset.fit="1";
       box.dataset.item=id;box.append(c,el("strong",null,name),el("div","fxline","純外觀"));
-      if(own)box.append(btn(on?"除下":"穿上",on?"small":"small primary",()=>{dressScroll.fash=scrollBox.scrollTop;tryFa=null;if(on)delete pet.fa.wear[sl];else pet.fa.wear[sl]=id;pet.made=true;save();hud();fashionTab()}));
+      const isT=!!(me&&(me.isTeacher||cls.teacher||cls.teacherName));
+      if(own||isT)box.append(btn(on?"除下":isT&&!own?"老師免費穿上":"穿上",on?"small":"small primary",()=>{dressScroll.fash=scrollBox.scrollTop;tryFa=null;if(isT&&!own)pet.fa.own[id]=1;if(on)delete pet.fa.wear[sl];else pet.fa.wear[sl]=id;pet.made=true;save();hud();fashionTab()}));
       else{
         box.append(btn(trying?"取消試穿":"\ue012 試穿",trying?"small primary":"small",()=>{
           dressScroll.fash=scrollBox.scrollTop;
@@ -5068,7 +5075,7 @@ function parseBank(text,defTopic){
   return {items,notes};
 }
 function teacherCall(action,data){
-  if(ONLINE)return api("teacher",me,action,data).then(r=>{loadClass();return action==="exportGrades"?r.exportData:r.data});
+  if(ONLINE)return api("teacher",me,action,data).then(r=>{if(action!=="overview"&&action!=="exportGrades")loadClass();return action==="exportGrades"?r.exportData:r.data});
   return Promise.resolve().then(()=>localTeach(action,data));
 }
 function csvDownload(filename,rows){
@@ -5304,14 +5311,15 @@ function login(after){
     try{
       const codeIn=c.value.trim();
       const r=await api("join",codeIn,n.value.trim(),p.value);
-      me={n:r.name,pin:p.value,code:codeIn,classCode:r.classCode||codeIn,className:r.className||""};cls=emptyClass();
+      me={n:r.name,pin:p.value,code:codeIn,classCode:r.classCode||codeIn,className:r.className||"",isTeacher:!!r.isTeacher};cls=emptyClass();
       try{localStorage.setItem("cs-last-code",codeIn)}catch(e){}
       const remote=r.state;
       if(owner&&owner!==r.name){done=[];draft={};pet=newPet();clearDrafts()}
-      if(remote&&remote.pet&&progressOf(cleanPet(remote.pet))>=progressOf(pet)){pet=cleanPet(remote.pet);done=Array.isArray(remote.done)?remote.done:done}
+      if(remote&&remote.pet&&progressOf(cleanPet(remote.pet))>=progressOf(pet)){pet=cleanPet(remote.pet);done=Array.isArray(remote.done)?remote.done:done;lastSent=snapshot()}
       owner=r.name;save();
       try{sessionStorage.setItem("cs-me",JSON.stringify(me))}catch(e){}
-      await pushState();await loadClass();loadNews();acct();chrome();toast(el("span",null,"歡迎，"+(me.className?me.className+" ":"")+r.name));claimRewards().catch(()=>{});(after||(()=>go(level)))();
+      await Promise.allSettled([lastSent===snapshot()?Promise.resolve():pushState(),loadClass(),loadNews()]);
+      acct();chrome();toast(el("span",null,"歡迎，"+(me.className?me.className+" ":"")+r.name));if(!me.isTeacher)claimRewards().catch(()=>{});(after||(()=>go(me.isTeacher?12:level)))();
     }catch(e){go2.disabled=false;msg.replaceChildren(el("div","fb bad",e.message))}
   });
   const how=el("ol","how");["第一次使用：填好下面三項，便會自動連到所屬班別並開設帳戶。","以後用同一個暱稱、密碼和班級通行碼登入，進度會跟着你。","忘記密碼，請找老師。"].forEach(t=>how.append(el("li",null,t)));
