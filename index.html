@@ -614,7 +614,10 @@ function quiz(list,lv,ask){
           box.querySelectorAll(".opt").forEach(x=>x.disabled=true);b.classList.add("ok");burst();if(!missed)tally("right");
           queue.shift();
           if(missed){queue.push(item);retried.add(item)}else{n++;if(!retried.has(item))first++}
-          fb.replaceChildren(el("div","fb good"," 正確。"+C[ans].t+"："+C[ans].m+(missed?"（這題稍後再考你一次）":"")),btn("繼續","opt primary",draw));
+          if(obActive()===2){
+            pet.got["ob:q1"]=1;gain({gold:20,w:10});save();
+            fb.replaceChildren(el("div","fb good"," 答對了！即時賺到 20 金幣＋10 木材！"),btn("下一步（3／3）：試試超簡單的免打字寫作 →","opt primary",()=>obGo(3)));
+          }else fb.replaceChildren(el("div","fb good"," 正確。"+C[ans].t+"："+C[ans].m+(missed?"（這題稍後再考你一次）":"")),btn("繼續","opt primary",draw));
         }else{
           missed=true;b.disabled=true;b.classList.add("no");logConfuse(C[ans].t,C[k].t);
           const diff=(pairsOf(C[ans].t).find(([o])=>o===C[k].t)||[])[1];
@@ -2507,7 +2510,7 @@ function mePage(){
       [...groups.children].forEach((b,k)=>{b.className="small"+(k===lookGroup?" primary":"");b.setAttribute("aria-pressed",k===lookGroup)});
     }
     LOOKS.forEach(([n],k)=>{const b=btn(n,"small",()=>{lookGroup=k;dressScroll.look=0;options()});b.dataset.group=k;groups.append(b)});
-    const done_=btn(pet.made?"完成，去看今日任務":"就用這個角色，開始冒險","opt primary",()=>{pet.made=true;save();go(9)});done_.id="look-done";
+    const done_=btn(obActive()===1?"選好了！下一步（2／3）：試答 1 題賺金幣 →":pet.made?"完成，去看今日任務":"就用這個角色，開始冒險","opt primary",()=>{pet.made=true;save();if(obActive()===1)obGo(2);else go(9)});done_.id="look-done";
     const box=el("div","av-wrap"),right=el("div","dress-right"),topBar=el("div","dress-controls");
     topBar.append(groups);right.append(topBar,controls,done_);box.append(stageSlot,right);
     keepScroll("look",controls);
@@ -5324,7 +5327,8 @@ function login(after){
       owner=r.name;save();
       try{sessionStorage.setItem("cs-me",JSON.stringify(me))}catch(e){}
       await Promise.allSettled([lastSent===snapshot()?Promise.resolve():pushState(),loadClass(),loadNews()]);
-      acct();chrome();toast(el("span",null,"歡迎，"+(me.className?me.className+" ":"")+r.name));if(!me.isTeacher)claimRewards().catch(()=>{});(after||(()=>go(me.isTeacher?12:level)))();
+      acct();chrome();toast(el("span",null,"歡迎，"+(me.className?me.className+" ":"")+r.name));if(!me.isTeacher)claimRewards().catch(()=>{});
+      if(after)after();else if(me.isTeacher)go(12);else if(!maybeStartOnboarding())go(level);
     }catch(e){go2.disabled=false;msg.replaceChildren(el("div","fb bad",e.message))}
   });
   const how=el("ol","how");["第一次使用：填好下面三項，便會自動連到所屬班別並開設帳戶。","以後用同一個暱稱、密碼和班級通行碼登入，進度會跟着你。","忘記密碼，請找老師。"].forEach(t=>how.append(el("li",null,t)));
@@ -6451,7 +6455,61 @@ function dilemmaPage(){
   view.replaceChildren(box);
 }
 
-pet=cleanPet(saved.pet);startIcons();hookHelp();navInit();acct();go(9);loadNews();if(ONLINE&&!me)login(()=>go(9));firstTour();
+/* ===== 1 分鐘互動式新手教學（3 步：建角色 → 答 1 題賺金幣 → 試用免打字按鈕領大禮包） ===== */
+function obActive(){
+  if(!pet||pet.got["ob:done"])return 0;
+  if(me&&(me.isTeacher||cls.teacher||cls.teacherName))return 0;
+  if(pet.cnt.right>=5||pet.cnt.long>=1){pet.got["ob:done"]=1;return 0}
+  return +pet.got["ob:step"]||0;
+}
+function obPaint(){
+  let bar=document.getElementById("ob-bar");
+  const st=obActive();
+  if(!st){if(bar)bar.remove();return}
+  if(!bar){bar=el("div","fb");bar.id="ob-bar";bar.style.background="#fff7c9";bar.style.border="2px solid var(--line)";view.parentNode.insertBefore(bar,view)}
+  const msg={
+    1:"新手教學（1／3）：先選好你的外貌和職業，再按下面的黃色按鈕！（完成 3 步送 180 金幣買新衫）",
+    2:"新手教學（2／3）：讀一讀例子，按一個你認為正確的概念詞，答對即賺金幣！",
+    3:"新手教學（3／3）：最後一步！點選下面詞語按鈕砌出句子，立即領取新手大禮包！"
+  }[st]||"";
+  const skip=btn("我是舊生／略過教學","small",()=>{pet.got["ob:done"]=1;delete pet.got["ob:step"];save();obPaint();go(9)});
+  bar.replaceChildren(el("strong",null,msg),document.createTextNode(" "),skip);
+}
+function obGo(step){
+  pet.got["ob:step"]=step;save();obPaint();
+  if(step===1){meTab=0;go(11)}
+  else if(step===2){pickTopic(baseId(),1)}
+  else if(step===3){obStep3()}
+}
+function obStep3(){
+  stopTimer();stopPoll();level=5;chrome();obPaint();
+  const box=el("div","card"),ta=el("textarea"),fb=el("div"),chips=el("div","chips");
+  ta.rows=3;ta.id="ob-ta";ta.placeholder="不用自己打字，直接按上面詞語按鈕就會填進來……";
+  ["這反映","跨國企業","進行國際分工，","由於在當地聘請工人，","從而增加就業機會。"].forEach(w=>chips.append(btn(w,"chip",()=>insert(ta,w))));
+  const claim=btn("完成新手教學！領取 180 金幣＋10 能量果","opt primary",()=>{
+    if(normT(ta.value).length<8){fb.replaceChildren(el("div","fb bad","先按上面 2 至 3 個詞語按鈕試試看！"));return}
+    pet.got["ob:done"]=1;delete pet.got["ob:step"];
+    gain({gold:180,fruit:10,xp:30});save();obPaint();burst(true);
+    modal(el("h2",null,ic("party")+" 恭喜完成新手教學！"),
+      el("p",null,"你已學會怎樣賺資源和用詞語按鈕寫答案！"),
+      el("div","loot",amount("gold","+180"),amount("fruit","+10"),amount("xp","+30")),
+      btn("馬上去「時裝」買第一件新衣服！","opt primary",()=>{closeModal();meTab=2;go(11)}),
+      btn("回到「今日」開始學習","opt",()=>{closeModal();go(9)}));
+  });
+  box.append(el("h2",null,"體驗「跟住做」免打字寫作"),
+    el("p",null,"寫長問答唔識落筆？按下面的詞語按鈕就可以幫你砌出句子："),
+    el("p","frame","題目：跨國企業到當地設廠，如何為當地帶來經濟機會？"),
+    el("div","mute","點選詞語按鈕（按一下就加入）："),chips,ta,claim,fb);
+  view.replaceChildren(box);
+}
+function maybeStartOnboarding(){
+  if(pet.got["ob:done"]||(me&&(me.isTeacher||cls.teacher||cls.teacherName)))return false;
+  if(pet.cnt.right>=5||pet.cnt.long>=1){pet.got["ob:done"]=1;save();return false}
+  const st=pet.made?(pet.got["ob:q1"]?3:2):1;
+  obGo(st);return true;
+}
+
+pet=cleanPet(saved.pet);startIcons();hookHelp();navInit();acct();go(9);loadNews();if(ONLINE&&!me)login(()=>maybeStartOnboarding()||go(9));else if(!ONLINE||me)maybeStartOnboarding();if(!obActive())firstTour();
 </script>
 </body>
 </html>
