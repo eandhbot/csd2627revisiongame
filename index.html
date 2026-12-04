@@ -311,10 +311,10 @@ button.site-row.built-ok{background:#e4f8da}button.site-row.locked{background:#e
 </style>
 <style>
 /* 頭像框架與頂部列比例協調 */
-#hud{padding:6px 10px;gap:10px}
-#hud .face{width:54px;min-height:0;padding:2px;border:2px solid var(--line);border-radius:8px;box-shadow:none;background:var(--soft);overflow:hidden}
+#hud{padding:8px 10px;gap:10px}
+#hud .face{width:54px;min-height:0;padding:2px;border:0;border-radius:0;background:var(--soft);box-shadow:0 -2px 0 var(--line),0 2px 0 var(--line),-2px 0 0 var(--line),2px 0 0 var(--line)}
 #hud .face canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
-#hud>button.small{flex:none;margin:0}
+#hud .hud-tbtn{margin:4px 0 0;min-height:34px;padding:3px 10px 5px;font-size:.82rem}
 .hero.big{width:192px}.av-stage .hero.big{width:128px}.who .hero{width:64px}
 @media (min-width:700px){.av-stage .hero.big{width:192px}}
 /* 換裝試衣間：解決短螢幕換裝要上下來回滑動 */
@@ -2433,8 +2433,9 @@ function hud(){
   const face=el("button","face"),mid=el("div","hud-mid");
   face.type="button";face.setAttribute("aria-label","我的角色");face.append(avatarCanvas(pet.av,wearList()));face.onclick=()=>go(11);
   if(isT){
-    mid.append(el("strong",null,"老師管理模式"+(me&&me.className?"｜"+me.className:"")),el("div","mute","點選「老師後台」批改作答、派任務及匯出成績"));
-    h.replaceChildren(face,mid,btn("進入老師後台","small primary",()=>go(12)));
+    const tb=btn("進入老師後台","small primary hud-tbtn",()=>go(12));
+    mid.append(el("strong",null,"老師管理模式"+(me&&me.className?"｜"+me.className:"")),el("div","mute","批改作答・派任務・匯出成績"),tb);
+    h.replaceChildren(face,mid);
     return;
   }
   const L=lvInfo(pet.xp),bar=el("progress","xpbar");
