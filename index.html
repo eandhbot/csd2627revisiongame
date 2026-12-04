@@ -347,15 +347,33 @@ button.site-row.built-ok{background:#e4f8da}button.site-row.locked{background:#e
 @media (min-width:860px) and (min-height:760px){
   .av-wrap{grid-template-columns:214px minmax(0,1fr);gap:16px}
   .stage-row .hero.big,.av-stage.zoom2x .stage-row .hero.big{width:192px}
+#ob-overlay{position:fixed;inset:0;z-index:60;background:rgba(20,32,56,.72);display:flex;align-items:center;justify-content:center;padding:14px;overflow-y:auto}
+#ob-card{max-width:540px;width:100%;max-height:92vh;overflow-y:auto;background:#fffdf6;padding:16px;box-shadow:0 -4px 0 var(--line),0 4px 0 var(--line),-4px 0 0 var(--line),4px 0 0 var(--line),0 14px 36px rgba(0,0,0,.35)}
+.ob-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;padding-bottom:8px;border-bottom:2px dashed #c8d8ec;flex-wrap:wrap}
+.ob-pills{display:flex;gap:6px;flex-wrap:wrap}
+.ob-pill{font-size:.82rem;font-weight:700;padding:3px 8px;background:#e8f1fb;color:#3a5478}
+.ob-pill.on{background:var(--yellow);color:var(--ink)}.ob-pill.done{background:var(--okbg);color:#1d6b34}
 }
 button.look canvas,.look canvas{width:64px;max-width:none}
 
 /* v12：放大／縮小角色——每種螢幕都有明顯分別（整數倍放大保持像素清晰） */
 .av-stage .stage-row .hero.big canvas{image-rendering:pixelated}
 .av-stage.zoom2x .stage-row .hero.big{width:192px}
+#ob-overlay{position:fixed;inset:0;z-index:60;background:rgba(20,32,56,.72);display:flex;align-items:center;justify-content:center;padding:14px;overflow-y:auto}
+#ob-card{max-width:540px;width:100%;max-height:92vh;overflow-y:auto;background:#fffdf6;padding:16px;box-shadow:0 -4px 0 var(--line),0 4px 0 var(--line),-4px 0 0 var(--line),4px 0 0 var(--line),0 14px 36px rgba(0,0,0,.35)}
+.ob-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;padding-bottom:8px;border-bottom:2px dashed #c8d8ec;flex-wrap:wrap}
+.ob-pills{display:flex;gap:6px;flex-wrap:wrap}
+.ob-pill{font-size:.82rem;font-weight:700;padding:3px 8px;background:#e8f1fb;color:#3a5478}
+.ob-pill.on{background:var(--yellow);color:var(--ink)}.ob-pill.done{background:var(--okbg);color:#1d6b34}
 @media (min-width:520px){
   .av-wrap:has(.av-stage.zoom2x){grid-template-columns:222px minmax(0,1fr)}
   .av-stage.zoom2x .stage-row .hero.big{width:192px}
+#ob-overlay{position:fixed;inset:0;z-index:60;background:rgba(20,32,56,.72);display:flex;align-items:center;justify-content:center;padding:14px;overflow-y:auto}
+#ob-card{max-width:540px;width:100%;max-height:92vh;overflow-y:auto;background:#fffdf6;padding:16px;box-shadow:0 -4px 0 var(--line),0 4px 0 var(--line),-4px 0 0 var(--line),4px 0 0 var(--line),0 14px 36px rgba(0,0,0,.35)}
+.ob-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;padding-bottom:8px;border-bottom:2px dashed #c8d8ec;flex-wrap:wrap}
+.ob-pills{display:flex;gap:6px;flex-wrap:wrap}
+.ob-pill{font-size:.82rem;font-weight:700;padding:3px 8px;background:#e8f1fb;color:#3a5478}
+.ob-pill.on{background:var(--yellow);color:var(--ink)}.ob-pill.done{background:var(--okbg);color:#1d6b34}
 }
 @media (min-width:860px) and (min-height:760px){
   .stage-row .hero.big{width:192px}
@@ -614,10 +632,7 @@ function quiz(list,lv,ask){
           box.querySelectorAll(".opt").forEach(x=>x.disabled=true);b.classList.add("ok");burst();if(!missed)tally("right");
           queue.shift();
           if(missed){queue.push(item);retried.add(item)}else{n++;if(!retried.has(item))first++}
-          if(obActive()===2){
-            pet.got["ob:q1"]=1;gain({gold:20,w:10});save();
-            fb.replaceChildren(el("div","fb good"," 答對了！即時賺到 20 金幣＋10 木材！"),btn("下一步（3／3）：試試超簡單的免打字寫作 →","opt primary",()=>obGo(3)));
-          }else fb.replaceChildren(el("div","fb good"," 正確。"+C[ans].t+"："+C[ans].m+(missed?"（這題稍後再考你一次）":"")),btn("繼續","opt primary",draw));
+          fb.replaceChildren(el("div","fb good"," 正確。"+C[ans].t+"："+C[ans].m+(missed?"（這題稍後再考你一次）":"")),btn("繼續","opt primary",draw));
         }else{
           missed=true;b.disabled=true;b.classList.add("no");logConfuse(C[ans].t,C[k].t);
           const diff=(pairsOf(C[ans].t).find(([o])=>o===C[k].t)||[])[1];
@@ -2510,7 +2525,7 @@ function mePage(){
       [...groups.children].forEach((b,k)=>{b.className="small"+(k===lookGroup?" primary":"");b.setAttribute("aria-pressed",k===lookGroup)});
     }
     LOOKS.forEach(([n],k)=>{const b=btn(n,"small",()=>{lookGroup=k;dressScroll.look=0;options()});b.dataset.group=k;groups.append(b)});
-    const done_=btn(obActive()===1?"選好了！下一步（2／3）：試答 1 題賺金幣 →":pet.made?"完成，去看今日任務":"就用這個角色，開始冒險","opt primary",()=>{pet.made=true;save();if(obActive()===1)obGo(2);else go(9)});done_.id="look-done";
+    const done_=btn(pet.made?"完成，去看今日任務":"就用這個角色，開始冒險","opt primary",()=>{pet.made=true;save();go(9)});done_.id="look-done";
     const box=el("div","av-wrap"),right=el("div","dress-right"),topBar=el("div","dress-controls");
     topBar.append(groups);right.append(topBar,controls,done_);box.append(stageSlot,right);
     keepScroll("look",controls);
@@ -6477,53 +6492,83 @@ function dilemmaPage(){
   view.replaceChildren(box);
 }
 
-/* ===== 1 分鐘互動式新手教學（3 步：建角色 → 答 1 題賺金幣 → 試用免打字按鈕領大禮包） ===== */
+/* ===== 1 分鐘互動式新手教學（正中央專注大卡片：建角色 → 答 1 題 → 免打字寫作） ===== */
 function obActive(){
   if(!pet||pet.got["ob:done"])return 0;
   if(me&&(me.isTeacher||cls.teacher||cls.teacherName))return 0;
   if(pet.cnt.right>=5||pet.cnt.long>=1){pet.got["ob:done"]=1;return 0}
   return +pet.got["ob:step"]||0;
 }
-function obPaint(){
-  let bar=document.getElementById("ob-bar");
-  const st=obActive();
-  if(!st){if(bar)bar.remove();return}
-  if(!bar){bar=el("div","fb");bar.id="ob-bar";bar.style.background="#fff7c9";bar.style.border="2px solid var(--line)";view.parentNode.insertBefore(bar,view)}
-  const msg={
-    1:"新手教學（1／3）：先選好你的外貌和職業，再按下面的黃色按鈕！（完成 3 步送 180 金幣買新衫）",
-    2:"新手教學（2／3）：讀一讀例子，按一個你認為正確的概念詞，答對即賺金幣！",
-    3:"新手教學（3／3）：最後一步！點選下面詞語按鈕砌出句子，立即領取新手大禮包！"
-  }[st]||"";
-  const skip=btn("我是舊生／略過教學","small",()=>{pet.got["ob:done"]=1;delete pet.got["ob:step"];save();obPaint();go(9)});
-  bar.replaceChildren(el("strong",null,msg),document.createTextNode(" "),skip);
-}
-function obGo(step){
-  pet.got["ob:step"]=step;save();obPaint();
-  if(step===1){meTab=0;go(11)}
-  else if(step===2){pickTopic(baseId(),1)}
-  else if(step===3){obStep3()}
-}
-function obStep3(){
-  stopTimer();stopPoll();level=5;chrome();obPaint();
-  const box=el("div","card"),ta=el("textarea"),fb=el("div"),chips=el("div","chips");
-  ta.rows=3;ta.id="ob-ta";ta.placeholder="不用自己打字，直接按上面詞語按鈕就會填進來……";
-  ["這反映","跨國企業","進行國際分工，","由於在當地聘請工人，","從而增加就業機會。"].forEach(w=>chips.append(btn(w,"chip",()=>insert(ta,w))));
-  const claim=btn("完成新手教學！領取 180 金幣＋10 能量果","opt primary",()=>{
-    if(normT(ta.value).length<8){fb.replaceChildren(el("div","fb bad","先按上面 2 至 3 個詞語按鈕試試看！"));return}
-    pet.got["ob:done"]=1;delete pet.got["ob:step"];
-    gain({gold:180,fruit:10,xp:30});save();obPaint();burst(true);
-    modal(el("h2",null,ic("party")+" 恭喜完成新手教學！"),
-      el("p",null,"你已學會怎樣賺資源和用詞語按鈕寫答案！"),
-      el("div","loot",amount("gold","+180"),amount("fruit","+10"),amount("xp","+30")),
-      btn("馬上去「時裝」買第一件新衣服！","opt primary",()=>{closeModal();meTab=2;go(11)}),
-      btn("回到「今日」開始學習","opt",()=>{closeModal();go(9)}));
+function obClose(){const o=document.getElementById("ob-overlay");if(o)o.remove()}
+function obRender(st){
+  obClose();
+  if(!st)return;
+  const ov=el("div"),card=el("div"),head=el("div","ob-head"),pills=el("div","ob-pills"),body=el("div");
+  ov.id="ob-overlay";card.id="ob-card";card.setAttribute("role","dialog");card.setAttribute("aria-modal","true");
+  ["① 建角色","② 答 1 題","③ 免打字寫作"].forEach((t,i)=>{
+    const k=i+1,sp=el("span","ob-pill"+(st===k?" on":st>k?" done":""),t);
+    pills.append(sp);
   });
-  box.append(el("h2",null,"體驗「跟住做」免打字寫作"),
-    el("p",null,"寫長問答唔識落筆？按下面的詞語按鈕就可以幫你砌出句子："),
-    el("p","frame","題目：跨國企業到當地設廠，如何為當地帶來經濟機會？"),
-    el("div","mute","點選詞語按鈕（按一下就加入）："),chips,ta,claim,fb);
-  view.replaceChildren(box);
+  const skip=btn("略過教學","small",()=>{pet.got["ob:done"]=1;delete pet.got["ob:step"];save();obClose();go(9)});
+  skip.style.margin="0";skip.style.minHeight="34px";skip.style.padding="2px 8px 4px";skip.style.fontSize=".8rem";
+  head.append(pills,skip);card.append(head,body);ov.append(card);document.body.append(ov);
+
+  if(st===1){
+    const prev=el("div");prev.style.textAlign="center";
+    const drawPrev=()=>{const c=avatarCanvas(pet.av,[]);const big=cv(64,80);big.getContext("2d").drawImage(c,0,0);big.style.cssText="width:96px;height:120px;image-rendering:pixelated";prev.replaceChildren(big)};
+    const jSel=select(JOBS.map((jb,i)=>[String(i),jb.n+"（"+jb.d+"）"]),"objob");jSel.value=String(pet.av.j||0);
+    jSel.onchange=()=>{pet.av.j=+jSel.value;save();drawPrev();hud()};
+    const skRow=el("div","picks"),hcRow=el("div","picks"),hrRow=el("div","row");
+    SKIN.forEach((col,k)=>{const b=btn(SKIN_N[k],"swatch",()=>{pet.av.s=k;save();drawPrev();hud()});b.style.background=col;skRow.append(b)});
+    HAIRC.forEach(([nm,col],k)=>{const b=btn(nm,"swatch",()=>{pet.av.c=k;save();drawPrev();hud()});b.style.background=col;if(k<2||k===4||k===7)b.style.color="#fff";hcRow.append(b)});
+    HAIR.forEach((nm,k)=>{const b=btn(nm,"small",()=>{pet.av.h=k;save();drawPrev();hud()});hrRow.append(b)});
+    drawPrev();
+    body.append(el("h2",null,"歡迎來到公民科闖關！先設計你的角色"),
+      el("p","mute","完成 3 步新手任務即送 180 金幣買新衫＋10 能量果！"),
+      prev,...field("揀一個職業",jSel),el("p","mute","膚色："),skRow,el("p","mute","髮型："),hrRow,el("p","mute","髮色："),hcRow,
+      btn("選好了！下一步：試答 1 題賺金幣 →","opt primary",()=>{pet.made=true;save();obGo(2)}));
+  }else if(st===2){
+    const B_=base(),C=B_.c,item=B_.mt[0]||["香港回歸後保持原有的資本主義制度。",0],[qTxt,ans]=item;
+    const pool=C.map((_,i)=>i).filter(i=>i!==ans);
+    const opts=shuffle([ans,...shuffle(pool).slice(0,2)]),fb=el("div");
+    body.append(el("h2",null,"試玩「打基礎」：答對 1 題即賺金幣！"),
+      el("p","frame",qTxt),el("p",null,"這個例子最能說明哪個概念？"));
+    opts.forEach(k=>{
+      const b=btn(C[k].t,"opt ans",()=>{
+        if(k===ans){
+          body.querySelectorAll(".ans").forEach(x=>x.disabled=true);b.classList.add("ok");
+          pet.got["ob:q1"]=1;tally("right");gain({gold:20,w:10});save();burst();
+          fb.replaceChildren(el("div","fb good"," 答對了！即時賺到 20 金幣＋10 木材！"),
+            btn("下一步：試試超簡單的免打字寫作 →","opt primary",()=>obGo(3)));
+        }else{
+          b.disabled=true;b.classList.add("no");
+          fb.replaceChildren(el("div","fb bad"," 再想想。「"+C[k].t+"」是指："+C[k].m));
+        }
+      });
+      body.append(b);
+    });
+    body.append(fb);
+  }else if(st===3){
+    const ta=el("textarea"),fb=el("div"),chips=el("div","chips");
+    ta.rows=3;ta.id="ob-ta";ta.placeholder="不用自己打字，直接按上面詞語按鈕就會填進來……";
+    ["這反映","跨國企業","進行國際分工，","由於在當地聘請工人，","從而增加就業機會。"].forEach(w=>chips.append(btn(w,"chip",()=>insert(ta,w))));
+    const claim=btn("完成新手教學！領取 180 金幣＋10 能量果","opt primary",()=>{
+      if(normT(ta.value).length<8){fb.replaceChildren(el("div","fb bad","先按上面 2 至 3 個詞語按鈕試試看！"));return}
+      pet.got["ob:done"]=1;delete pet.got["ob:step"];
+      gain({gold:180,fruit:10,xp:30});save();burst(true);
+      const loot=el("div","loot");loot.append(amount("gold","+180"),amount("fruit","+10"),amount("xp","+30"));
+      body.replaceChildren(el("h2",null,ic("party")+" 恭喜完成新手教學！"),
+        el("p",null,"你已學會怎樣賺資源和用詞語按鈕寫答案！"),
+        loot,
+        btn("馬上去「時裝」買第一件新衣服！","opt primary",()=>{obClose();meTab=2;go(11)}),
+        btn("進入「今日」開始學習","opt",()=>{obClose();go(9)}));
+    });
+    body.append(el("h2",null,"最後一步：體驗免打字寫作"),
+      el("p","frame","題目：跨國企業到當地設廠，如何為當地帶來經濟機會？"),
+      el("div","mute","點選下面詞語按鈕（按一下就加入）："),chips,ta,claim,fb);
+  }
 }
+function obGo(step){pet.got["ob:step"]=step;save();obRender(step)}
 function maybeStartOnboarding(){
   if(pet.got["ob:done"]||(me&&(me.isTeacher||cls.teacher||cls.teacherName)))return false;
   if(pet.cnt.right>=5||pet.cnt.long>=1){pet.got["ob:done"]=1;save();return false}
