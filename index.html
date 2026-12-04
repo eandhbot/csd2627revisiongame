@@ -310,8 +310,11 @@ button.site-row.built-ok{background:#e4f8da}button.site-row.locked{background:#e
 @media (min-width:700px){#paper-short .src .frame{margin:4px 0}}
 </style>
 <style>
-/* 頭像用整數倍放大，邊緣更清晰 */
-#hud .face{width:68px}
+/* 頭像框架與頂部列比例協調 */
+#hud{padding:6px 10px;gap:10px}
+#hud .face{width:54px;min-height:0;padding:2px;border:2px solid var(--line);border-radius:8px;box-shadow:none;background:var(--soft);overflow:hidden}
+#hud .face canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+#hud>button.small{flex:none;margin:0}
 .hero.big{width:192px}.av-stage .hero.big{width:128px}.who .hero{width:64px}
 @media (min-width:700px){.av-stage .hero.big{width:192px}}
 /* 換裝試衣間：解決短螢幕換裝要上下來回滑動 */
@@ -3040,9 +3043,10 @@ function islandMap(data,pick,locked){
   }
   const walkers=[];
   function people(d){
-    const list=[{n:me?me.n:"我",av:pet.av,wear:wearList(),pet:pet,mine:true},...((d.spirits)||[]).filter(s=>!me||s.n!==me.n).slice(0,9)];
+    const myFa=Object.values((pet.fa&&pet.fa.wear)||{}).filter(Boolean);
+    const list=[{n:me?me.n:"我",av:pet.av,wear:wearList(),fa:myFa,pet:pet,mine:true},...((d.spirits)||[]).filter(s=>!me||s.n!==me.n).slice(0,9)];
     if(list.length<4)list.push({n:"島長",av:{s:0,h:0,c:6,o:2,j:7},wear:[]},{n:"小敏",av:{s:0,h:3,c:1,o:1,e:2},wear:[]});
-    const key=list.map(p=>p.n).join();if(walkers.key===key)return;walkers.key=key;walkers.length=0;
+    const key=list.map(p=>[p.n,p.av,p.wear,p.fa]).map(x=>JSON.stringify(x)).join("|");if(walkers.key===key)return;walkers.key=key;walkers.length=0;
     list.forEach((p,k)=>{const home=[222+((k*37)%60)-30,222+((k*23)%30)-8];walkers.push({p,x:home[0],y:home[1],tx:home[0],ty:home[1],wait:k*5,art:avatarCanvas(p.av||newPet().av,p.wear||[],null,p.fa||[])})});
   }
   function move(d){
