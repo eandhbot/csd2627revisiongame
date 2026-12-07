@@ -113,7 +113,7 @@ progress.hpbar.foe::-webkit-progress-value{background:#f0606f}progress.hpbar.foe
 .loot{display:flex;gap:14px;flex-wrap:wrap;background:var(--cream);padding:10px 12px;margin:6px 3px}
 .src summary{font-weight:700}
 .site .art.bag{width:48px;height:48px}.store{display:flex;gap:18px;flex-wrap:wrap}.store .mute{width:100%}
-#modal{position:fixed;inset:0;background:#1f355899;z-index:35;display:flex;align-items:center;justify-content:center;padding:20px}#modal .card{max-width:340px;width:100%;text-align:center;max-height:90vh;overflow:auto;animation:pop .45s}#modal .opt{text-align:center}
+#modal{position:fixed;inset:0;background:#1f355899;z-index:200;display:flex;align-items:center;justify-content:center;padding:20px}#modal .card{max-width:340px;width:100%;text-align:center;max-height:90vh;overflow:auto;animation:pop .45s}#modal .opt{text-align:center}
 .preview{background:var(--soft);padding:8px 10px;margin:14px 3px;box-shadow:0 -2px 0 var(--line),0 2px 0 var(--line),-2px 0 0 var(--line),2px 0 0 var(--line)}.pv-q{white-space:pre-line}.preview ul{margin:4px 0}
 .scrollx{overflow-x:auto}.scrollx th,.scrollx td{white-space:nowrap}
 @media (max-width:360px){.hprow .who-name{width:5.5em}.tabs>button{font-size:.76rem}}
@@ -294,8 +294,10 @@ button.site-row.built-ok{background:#e4f8da}button.site-row.locked{background:#e
 }
 @media (max-width:1039px){
   #side{display:contents}
-  #nav{position:-webkit-sticky;position:sticky;top:0;z-index:40;background:rgba(207,234,255,.96);padding:6px 2px;margin:8px -2px 12px;box-shadow:0 4px 10px rgba(31,53,88,.12)}
+  #nav{position:-webkit-sticky;position:sticky;top:0;z-index:26;background:rgba(207,234,255,.96);padding:6px 2px;margin:8px -2px 12px;box-shadow:0 4px 10px rgba(31,53,88,.12)}
+  #nav.no-stick,body:has(#modal) #nav,body:has(#ob-modal) #nav{position:static;background:transparent;padding:0;margin:12px 0;box-shadow:none}
 }
+body:has(#modal) #navback,body:has(#ob-modal) #navback{display:none !important}
 @media (min-width:1040px){
   main{max-width:1140px;display:grid;grid-template-columns:250px minmax(0,1fr);grid-template-rows:auto auto auto auto auto 1fr;column-gap:24px;align-items:start}
   main>header{grid-column:1/-1;grid-row:1}
@@ -325,7 +327,10 @@ button.site-row.built-ok{background:#e4f8da}button.site-row.locked{background:#e
 .av-wrap{display:flex;flex-direction:column;gap:8px}
 .av-stage-slot{position:-webkit-sticky;position:sticky;top:10px;z-index:25;align-self:start}
 .av-stage{position:-webkit-sticky;position:sticky;top:10px;z-index:25;align-self:start;background:var(--soft);padding:8px 10px;margin:2px 3px;box-shadow:0 -3px 0 var(--line),0 3px 0 var(--line),-3px 0 0 var(--line),3px 0 0 var(--line),0 6px 14px rgba(0,0,0,.14)}
-@media (max-width:1039px){.av-stage,.av-stage-slot{top:76px}}
+@media (max-width:1039px){
+  .av-stage,.av-stage-slot{top:76px}
+  body:has(#nav.no-stick) .av-stage,body:has(#nav.no-stick) .av-stage-slot{top:10px}
+}
 .stage-row{display:flex;align-items:center;gap:10px;text-align:left}
 .stage-row .hero.big{width:64px;margin:0;flex:none}
 .av-stage.zoom2x .stage-row{flex-direction:column;text-align:center;gap:4px}
@@ -378,7 +383,7 @@ button.look canvas,.look canvas{width:64px;max-width:none}
 @keyframes obPulse{0%,100%{box-shadow:0 0 0 3px rgba(255,152,0,.85),0 0 14px rgba(255,152,0,.45)}50%{box-shadow:0 0 0 6px rgba(255,152,0,.95),0 0 22px rgba(255,152,0,.7)}}
 .ob-glow{position:relative;animation:obPulse 1.5s infinite;outline:3px solid #ff9800 !important;outline-offset:2px}
 .ob-lock{opacity:.42 !important;filter:grayscale(.7);cursor:not-allowed !important}
-#ob-modal{position:fixed;inset:0;z-index:60;background:rgba(20,32,56,.58);display:flex;align-items:center;justify-content:center;padding:14px}
+#ob-modal{position:fixed;inset:0;z-index:200;background:rgba(20,32,56,.58);display:flex;align-items:center;justify-content:center;padding:14px}
 #ob-modal-card{max-width:420px;width:100%;background:#fffdf6;padding:18px;border:3px solid var(--line);box-shadow:0 12px 32px rgba(0,0,0,.3);border-radius:10px;text-align:center}
 /* 問答題：清楚顯示問題 → 資料 → 回答＋側邊提示選項 */
 .question{background:#e8f4ff;border-left:5px solid #1668b8;padding:12px 14px;margin:10px 3px;font-size:1.12rem;font-weight:700;line-height:1.55;color:#112d4e;box-shadow:0 -2px 0 var(--line),0 2px 0 var(--line),-2px 0 0 var(--line),2px 0 0 var(--line)}
@@ -609,6 +614,7 @@ function chrome(){
     b.setAttribute("aria-current",test(i));b.dataset.go=i;return b;
   }));
   tab(nav,MENU,on,"請先完成新手教學（步驟 "+ob+"/3）才能解鎖其他功能！");
+  nav.classList.toggle("no-stick",!!ob);
   const sub=document.getElementById("sub");sub.hidden=!study;
   tab(sub,study?STUDY.map(i=>[LEVELS[i]+(baseDone(baseId(),i)?" ":""),i]):[],i=>i===level,"請先完成目前的新手教學步驟！");
   document.getElementById("subtitle").hidden=!study;
@@ -2513,7 +2519,7 @@ function mePage(){
     const locked=obActive()===1&&k!==0;
     tabs.append(btn(locked?"🔒 "+t:t,locked?"ob-lock":"",()=>{
       if(locked){toast("請先完成步驟 1：設計並確認你的角色！");return}
-      navMark();meTab=k;paint();
+      navMark();meTab=k;if(k===0)lookGroup=0;paint();
     }));
   });
   const slot=el("div");wrap.append(head,tabs,panel,slot);view.replaceChildren(wrap);
@@ -2546,7 +2552,7 @@ function mePage(){
     scrollBox.onscroll=()=>{dressScroll[key]=scrollBox.scrollTop};
   }
   function lookTab(){
-    const stageSlot=el("div","av-stage-slot"),controls=el("div","dress-scroll"),groups=el("div","row av-groups");
+    const stageSlot=el("div","av-stage-slot"),controls=el("div","dress-scroll"),groups=el("div","row av-groups"),stepFoot=el("div"),topBar=el("div","dress-controls");
     const dark=c=>[1,3,5].reduce((t,i,k)=>t+parseInt(c.slice(i,i+2),16)*[.3,.59,.11][k],0)<125;
     function show(){stageSlot.replaceChildren(buildStage(wearList(),JOBS[pet.av.j].d+"（新角色會先穿新手裝；買了「裝備」或「時裝」就會換上新衣服）"))}
     function options(){
@@ -2566,13 +2572,24 @@ function mePage(){
       controls.replaceChildren(...list);
       controls.scrollTop=prevTop;
       [...groups.children].forEach((b,k)=>{b.className="small"+(k===lookGroup?" primary":"");b.setAttribute("aria-pressed",k===lookGroup)});
+      const frow=el("div","row");
+      if(lookGroup>0){
+        frow.append(btn("← 上一步："+LOOKS[lookGroup-1][0],"opt",()=>{lookGroup--;dressScroll.look=0;options();topBar.scrollIntoView({behavior:"smooth",block:"nearest"})}));
+      }
+      if(lookGroup<LOOKS.length-1){
+        frow.append(btn("下一步：揀"+LOOKS[lookGroup+1][0]+" →","opt primary"+(obActive()===1?" ob-glow":""),()=>{lookGroup++;dressScroll.look=0;options();topBar.scrollIntoView({behavior:"smooth",block:"nearest"})}));
+      }else{
+        const done_=btn(pet.made?"完成，去看今日任務":"完成！就用這個角色，開始冒險","opt primary"+(obActive()===1?" ob-glow":""),()=>{pet.made=true;save();if(obActive()===1)obGo(2);else go(9)});
+        done_.id="look-done";
+        frow.append(done_);
+      }
+      stepFoot.replaceChildren(frow);
     }
-    LOOKS.forEach(([n],k)=>{const b=btn(n,"small",()=>{lookGroup=k;dressScroll.look=0;options()});b.dataset.group=k;groups.append(b)});
-    const done_=btn(pet.made?"完成，去看今日任務":"就用這個角色，開始冒險","opt primary"+(obActive()===1?" ob-glow":""),()=>{pet.made=true;save();if(obActive()===1)obGo(2);else go(9)});done_.id="look-done";
-    const box=el("div","av-wrap"),right=el("div","dress-right"),topBar=el("div","dress-controls");
-    topBar.append(groups);right.append(topBar,controls,done_);box.append(stageSlot,right);
+    LOOKS.forEach(([n],k)=>{const b=btn((k+1)+". "+n,"small",()=>{lookGroup=k;dressScroll.look=0;options()});b.dataset.group=k;groups.append(b)});
+    const box=el("div","av-wrap"),right=el("div","dress-right");
+    topBar.append(groups);right.append(topBar,controls,stepFoot);box.append(stageSlot,right);
     keepScroll("look",controls);
-    panel.replaceChildren(el("h2",null,"設計角色"),box);show();options();
+    panel.replaceChildren(el("h2",null,"設計角色（依序揀：職業 → 膚色 → 頭髮 → 五官）"),box);show();options();
   }
   function fashionTab(){
     forging=false;
@@ -3939,12 +3956,12 @@ const MON_ART=[
 const monArt=i=>sprite("mon"+i,32,32,MON_ART[i]);
 const withC=(q,c)=>Object.assign({},q,{c:c&&G[c]?c:undefined});
 const AREAS=[
-  {id:"maze",icon:"",name:"全球化迷宮",lv:1,d:"經濟全球化六個概念和生活例子",bg:["#bfe3ff","#8fd88a"],
-    make:()=>shuffle([...MATCH,...FILL]).map(x=>withC(conceptQ(x),CONCEPTS[x[1]].t)),terms:()=>CONCEPTS.map(c=>c.t)},
+  {id:"maze",icon:"",name:"概念迷宮",lv:1,d:"全部課題的核心概念和生活例子",bg:["#bfe3ff","#8fd88a"],
+    make:()=>shuffle(allConcept()).map(x=>withC(conceptQ(x),x[2][x[1]].t)),terms:()=>[...new Set(Object.values(BASE).flatMap(b=>b.c.map(c=>c.t)))]},
   {id:"forest",icon:"",name:"時事森林",lv:1,d:"時事庫新聞，練習看資料、找重點",bg:["#d6f5df","#5fae5a"],
     make:()=>shuffle(NEWS).slice(0,6).flatMap(x=>newsQs(x).map(q=>Object.assign(withC(q,x.c.find(t=>G[t])),{src:x.p.join("")}))),terms:()=>[...new Set(NEWS.slice(0,8).flatMap(x=>x.c).filter(t=>G[t]))]},
-  {id:"ruins",icon:"",name:"考試遺跡",lv:2,d:"校內考試選擇題",bg:["#ffe7bd","#d9a55f"],
-    make:()=>shuffle(KNOW),terms:()=>["改革開放","高質量發展","融入國家發展大局","國際合作"]},
+  {id:"ruins",icon:"",name:"試題回顧",lv:2,d:"各課題重點選擇題溫習回顧",bg:["#ffe7bd","#d9a55f"],
+    make:()=>shuffle([...TOPICS.flatMap(t=>topicMC(t.id)),...KNOW]),terms:()=>["改革開放","高質量發展","融入國家發展大局","國際合作"]},
   {id:"tower",icon:"",name:"答題偵探塔",lv:3,d:"找出答案犯了甚麼毛病",bg:["#cfd0ff","#7a74c4"],
     make:()=>PACKS[2].make(),terms:()=>["科技創新","互相依存","國際合作","資訊素養"]}
 ];
@@ -4965,7 +4982,7 @@ function navInit(){
   navGo=go;
   go=function(i){const same=i===level&&!navSub;if(!navBusy&&navDepth===0&&!same)navPush();navSub=null;navDepth++;try{return navGo.apply(this,arguments)}finally{navDepth--}};
   ["examHome","howPage","arena","ranks","liveBoard","teams","newsPractice","adventurePage"].forEach(name=>{const f=window[name];if(typeof f!=="function")return;window[name]=function(...a){let ok=!navBusy&&navDepth===0;if(ok){try{JSON.stringify(a)}catch(e){ok=false}}if(ok){navPush();navSub={name,args:a}}return f.apply(this,a)}});
-  const nb=btn("← 返回上一步","small",navBack);nb.id="navback";nb.hidden=true;nb.style.cssText="position:fixed;left:10px;bottom:10px;z-index:60;width:auto";document.body.append(nb);
+  const nb=btn("← 返回上一步","small",navBack);nb.id="navback";nb.hidden=true;nb.style.cssText="position:fixed;left:10px;bottom:10px;z-index:30;width:auto";document.body.append(nb);
   let t=0;new MutationObserver(()=>{clearTimeout(t);t=setTimeout(fitCrisp,60)}).observe(document.body,{childList:true,subtree:true});
   addEventListener("resize",()=>{document.querySelectorAll("canvas[data-fit]").forEach(c=>{delete c.dataset.fit;c.style.width="";c.style.height="";c.style.maxWidth=""});fitCrisp()});
   fitCrisp();
@@ -5391,7 +5408,7 @@ async function logout(){
   try{sessionStorage.removeItem("cs-me");localStorage.removeItem("cs-built")}catch(e){}closeModal();acct();go(9);toast(el("span",null,"已登出"));
 }
 function login(after){
-  stopTimer();stopPoll();
+  stopTimer();stopPoll();nav.classList.add("no-stick");
   const field=(id,label,type,max)=>{const l=el("label",null,label),i=el("input");i.id=id;l.htmlFor=id;i.type=type;i.maxLength=max;return [l,i]};
   const [ln,n]=field("ln","暱稱（例如班別加代號，不要用全名）","text",12),[lp,p]=field("lp","4位數字密碼（自己記住）","password",4),[lc,c]=field("lc","班級通行碼（老師提供；老師請填老師通行碼）","text",20),msg=el("div");
   p.inputMode="numeric";
@@ -5617,7 +5634,7 @@ function hookHelp(){
 const ABCD=(q,opts,ans,why)=>({q,opts,ans,why});
 const AL=["只有(1)、(2)及(3)","只有(1)、(2)及(4)","只有(1)、(3)及(4)","只有(2)、(3)及(4)"];
 const P2=["只有(1)及(3)","只有(1)及(4)","只有(2)及(3)","只有(2)及(4)"];
-/* 知識題：取材自上學年校內考試選擇題 */
+/* 知識題：重點試題回顧選擇題 */
 const KNOW=[
 ABCD("哪項描述符合「精準扶貧」的含義？",["只為極端貧困人口提供生活救助","向所有貧困地區發放相同金額補貼","優先幫助有能力自行脫貧的貧困戶","按貧困對象的實際情況，採用最適合的治貧方式"],3,"「精準」指因應不同對象的實際情況。"),
 ABCD("哪些屬於中國「走出去」戰略的表現？\n(1) 進口國外先進醫療設備\n(2) 中央電視台在海外設立電視頻道\n(3) 中國企業在「一帶一路」沿線投資建設基建\n(4) 外國品牌在中國開設旗艦店",P2,2,"「走出去」指本土企業和文化向海外發展。"),
@@ -6582,7 +6599,7 @@ function obRender(st){
   });
   const tips=[
     "",
-    "👇 步驟 1/3：在下方設計你的角色，選好後按發光的「就用這個角色，開始冒險」",
+    "👇 步驟 1/3：由左至右依序揀「1.職業 → 2.膚色 → 3.頭髮 → 4.五官」，揀完五官後按發光的「完成」開始冒險！",
     "👇 步驟 2/3：試著答對 1 題「配例子」，馬上賺資源！",
     "👇 步驟 3/3：點選下方發光的「詞語按鈕」組成句子，再按「格式提示（第一層）」即可解鎖全部功能！"
   ];
@@ -6605,7 +6622,7 @@ function obCelebrate(){
 }
 function obGo(step){
   pet.got["ob:step"]=step;save();
-  if(step===1){meTab=0;go(11)}
+  if(step===1){meTab=0;lookGroup=0;go(11)}
   else if(step===2){go(1)}
   else if(step===3){ti=0;qi=0;go(5)}
 }
@@ -6616,7 +6633,7 @@ function maybeStartOnboarding(){
   obGo(st);return true;
 }
 
-pet=cleanPet(saved.pet);startIcons();hookHelp();navInit();acct();go(9);loadNews();if(ONLINE&&!me)login(()=>maybeStartOnboarding()||go(9));else if(!ONLINE||me)maybeStartOnboarding();if(!obActive())firstTour();
+pet=cleanPet(saved.pet);startIcons();hookHelp();navInit();acct();go(9);loadNews();if(ONLINE&&!me){nav.classList.add("no-stick");login(()=>{if(!maybeStartOnboarding()){firstTour();go(9)}})}else{if(!ONLINE||me)maybeStartOnboarding();if(!obActive())firstTour()}
 </script>
 </body>
 </html>
