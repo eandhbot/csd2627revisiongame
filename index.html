@@ -399,6 +399,16 @@ button.look canvas,.look canvas{width:64px;max-width:none}
 @media (min-width:680px){
   .qa-row{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(220px,.9fr);align-items:start;gap:12px}
 }
+/* 醒目官方答題格式公式卡＋新手單格填充示範 */
+.fmt-card{background:#fff6d1;border:3px solid #d97706;padding:12px 14px;margin:10px 3px 14px;box-shadow:0 4px 0 #b45309}
+.fmt-title{font-size:1.08rem;font-weight:900;color:#7c2d12;margin:0 0 8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.fmt-steps{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0 8px}
+.fmt-pill{font-weight:800;font-size:.95rem;padding:4px 10px;border:2px solid var(--line);color:var(--ink)}
+.fmt-arr{font-weight:900;color:#9a3412}
+.fmt-rule{font-size:.96rem;font-weight:700;color:#451a03;background:#fffdf5;padding:7px 10px;border-left:4px solid #d97706;margin-top:6px;line-height:1.5}
+.ob-fill-sent{background:#fff;border:3px solid var(--line);padding:14px;margin:10px 3px;font-size:1.12rem;line-height:1.9;font-weight:700}
+.ob-blank{display:inline-block;padding:2px 10px;margin:0 3px;border:2px dashed #d97706;background:#fff8db;color:#9a3412;border-radius:4px}
+.ob-blank.filled{border-style:solid;border-color:var(--line);color:var(--ink)}
 </style>
 </head>
 <body>
@@ -730,30 +740,80 @@ function mark(w,a,peeked){
   });
 }
 function dataTable(rows){const tb=el("table");rows.forEach((r,i)=>{const tr=el("tr");r.forEach(c=>tr.append(el(i?"td":"th",null,c)));tb.append(tr)});return tb}
-function obModelChunks(str){
-  const s=String(str||"").trim();if(!s)return [];
-  const parts=s.match(/[^，、；]+[，、；]?/g)||[s],out=[];
-  parts.forEach(p=>{
-    if(p.length<=10)out.push(p);
-    else{
-      const mid=Math.ceil(p.length/2);
-      out.push(p.slice(0,mid),p.slice(mid));
-    }
+const TYPE_FORMULA={
+  "數據題":[["① 先寫趨勢／最高最低","#ffc2d4"],["② 由____年的____上升／下降至____年的____（增幅／相差____）","#ffe27a"]],
+  "指出／說明題":[["① 直接指出 1 個要點","#ffc2d4"],["② 由於……，從而……（因果說明）","#b8ecaa"]],
+  "解釋題":[["① 觀點回應題目","#ffc2d4"],["② 根據資料……","#ffe27a"],["③ 這反映（概念）＋由於…從而…","#b8ecaa"],["④ 因此／由此可見（扣題）","#d6c8ff"]],
+  "討論題":[["① 正面論點＋資料因果","#ffc2d4"],["② 負面／另一面論點＋因果","#ffe27a"]],
+  "建議題":[["① 具體可行建議","#ffc2d4"],["② 扣連資料情況","#ffe27a"],["③ 由於…從而…解釋成效","#b8ecaa"],["④ 因此（扣題）","#d6c8ff"]],
+  "看法／立場題":[["① 明確表態（同意／不同意）","#ffc2d4"],["② 論點＋資料＋概念因果","#ffe27a"],["③ 誠然…但…回應另一面","#b8ecaa"],["④ 總括重申立場","#d6c8ff"]]
+};
+function fmtCard(typeName,howText){
+  const c=el("div","fmt-card"),steps=TYPE_FORMULA[typeName]||[["① 指出要點","#ffc2d4"],["② 引用資料及解釋","#b8ecaa"]];
+  c.append(el("div","fmt-title","📌 【"+typeName+"】官方答題格式（必看！）"));
+  const row=el("div","fmt-steps");
+  steps.forEach(([txt,bg],i)=>{
+    if(i)row.append(el("span","fmt-arr","➜"));
+    const p=el("span","fmt-pill",txt);p.style.background=bg;row.append(p);
   });
-  return out;
+  c.append(row);
+  if(howText)c.append(el("div",null,howText));
+  c.append(el("div","fmt-rule","⌨️ 免打字按鈕用法：作答需寫成「完整句子」（不能只擺單詞）。先按旁邊的「句型／關鍵詞按鈕」填入骨架，再補幾個字連成通順句子即可！"));
+  return c;
 }
-function form(box,w,typeName,onPass){
-  const out=el("div"),isOb3=obActive()===3;let peeked=false;
-  if(isOb3){
-    const howBox=el("div","fb");howBox.style.background="#fff3c4";howBox.style.border="2px solid #d98200";howBox.style.marginTop="0";
-    howBox.append(
-      el("strong",null,"✨ 免打字寫作怎樣玩？（只需 3 個小動作）"),
-      el("div",null,"1️⃣ 不用自己打字！按「第 1 格」發光框裏的詞語按鈕，句子會自動跳入空格。"),
-      el("div",null,"2️⃣ 再按「第 2 格」發光框裏的詞語按鈕，完成因果說明。"),
-      el("div",null,"3️⃣ 最後按最底的黃色大按鈕，即領 180 金幣解鎖全部功能！")
-    );
-    box.append(howBox);
+function obDemoWrite(){
+  const box=el("div","card");
+  const fmt=el("div","fmt-card");
+  fmt.append(
+    el("div","fmt-title","📌 官方【數據題】答題格式公式（只需記住這兩步！）"),
+    (()=>{const r=el("div","fmt-steps"),p1=el("span","fmt-pill","① 指出趨勢（上升／下降）"),p2=el("span","fmt-pill","② 由【起始年＋數據】升／跌至【結束年＋數據】");p1.style.background="#ffc2d4";p2.style.background="#ffe27a";r.append(p1,el("span","fmt-arr","➜"),p2);return r})(),
+    el("div","fmt-rule","💡 新手示範（只練 1 個特徵、只有 1 格！）：公民科問答題要寫成「完整句子」。試試按下面 3 個填充選項，免打字直接拼出一句滿分標準答案！")
+  );
+  const qbox=el("div","question");
+  qbox.append(el("strong",null,"【新手示範題】問題："),document.createTextNode("根據資料，描述 2021 至 2025 年中國人均快遞使用量的「一項」趨勢。（2分）"));
+  const tbl=dataTable([["年份","人均快遞使用量（件）"],["2021年","76.7"],["2025年","141.6"]]);
+  const picked=["","",""];
+  const slots=[
+    {label:"空格 ①：先揀整體趨勢",bg:"#ffc2d4",placeholder:"① 揀趨勢",opts:[["持續上升",true],["持續下降",false,"看表格：由 76.7 件變成 141.6 件是變多了，所以應揀「持續上升」喔！"]]},
+    {label:"空格 ②：揀起始年份與數據",bg:"#ffe27a",placeholder:"② 揀起始年份數據",opts:[["2021年的 76.7 件",true],["76.7",false,"官方格式要連同「年份＋單位」一起寫，揀「2021年的 76.7 件」最完整！"]]},
+    {label:"空格 ③：揀結束年份與數據（連增幅）",bg:"#b8ecaa",placeholder:"③ 揀結束年份數據",opts:[["2025年的 141.6 件（增幅逾84%）",true],["2025年",false,"記得要把 2025 年的數字和增幅一起寫出來喔！"]]}
+  ];
+  const sentBox=el("div","ob-fill-sent"),pickArea=el("div","qa-side"),fb=el("div");
+  const finishBtn=btn("🎉 完成新手教學！領取 180 金幣＋10 能量果","opt primary",()=>{
+    if(picked.some(x=>!x)){toast("請先按上面發光框裏的按鈕，填滿 3 個空格！");return}
+    pet.got["ob:done"]=1;delete pet.got["ob:step"];gain({gold:180,fruit:10,xp:30});save();burst(true);chrome();obCelebrate();
+  });
+  function renderDemo(){
+    const cur=picked.findIndex(x=>!x);
+    sentBox.replaceChildren(document.createTextNode("你的答案：資料顯示，中國人均快遞使用量呈 "));
+    const b0=el("span","ob-blank"+(picked[0]?" filled":""),picked[0]||slots[0].placeholder);if(picked[0])b0.style.background=slots[0].bg;
+    const b1=el("span","ob-blank"+(picked[1]?" filled":""),picked[1]||slots[1].placeholder);if(picked[1])b1.style.background=slots[1].bg;
+    const b2=el("span","ob-blank"+(picked[2]?" filled":""),picked[2]||slots[2].placeholder);if(picked[2])b2.style.background=slots[2].bg;
+    sentBox.append(b0,document.createTextNode(" 趨勢，由 "),b1,document.createTextNode(" 上升至 "),b2,document.createTextNode("。"));
+    if(cur>=0){
+      const sl=slots[cur],row=el("div","chips");
+      sl.opts.forEach(([txt,ok,why])=>{
+        row.append(btn(txt,"chip",()=>{
+          if(!ok){fb.replaceChildren(el("div","fb bad"," "+why));return}
+          picked[cur]=txt;fb.replaceChildren();burst();renderDemo();
+        }));
+      });
+      pickArea.className="qa-side ob-glow";
+      pickArea.replaceChildren(el("strong",null,"👆 "+sl.label+"（按一下即自動填入上面句子）："),row);
+      finishBtn.classList.remove("ob-glow");
+    }else{
+      pickArea.className="fb good";
+      pickArea.replaceChildren(el("strong",null," 完美！只用 3 下免打字填充，就砌出符合官方格式的完整句子！"),el("div",null,"以後正式做題時，每格旁邊都有「句型＋關鍵詞按鈕」幫你砌句子。現在按下面發光大按鈕領獎吧 👇"));
+      finishBtn.classList.add("ob-glow");
+    }
   }
+  renderDemo();
+  box.append(fmt,qbox,el("p","mute","資料：國家郵政局統計數據"),tbl,sentBox,pickArea,fb,finishBtn);
+  view.replaceChildren(box);
+}
+function form(box,w,typeName,onPass,howText){
+  const out=el("div");let peeked=false;
+  box.append(fmtCard(typeName,howText));
   const qbox=el("div","question");qbox.append(el("strong",null,"問題："),document.createTextNode(w.q));
   box.append(qbox);
   if(w.rows||w.src){
@@ -762,74 +822,31 @@ function form(box,w,typeName,onPass){
     if(w.src){const src=el("p",w.rows?"mute":"frame",w.src);src.style.whiteSpace="pre-line";box.append(src)}
   }
   let demoEl=null;
-  if(!isOb3&&((w.model&&w.model.length)||w.ref)){
+  if((w.model&&w.model.length)||w.ref){
     demoEl=el("details","src");demoEl.ontoggle=()=>{if(demoEl.open)peeked=true};
     demoEl.append(el("summary",null,ic("openbook")+" 唔知點落筆？看「彩色分步示範答案」"),
       el("p","mute","每種顏色代表一個步驟，看完用自己的字眼寫，不要整句照抄："),
       baseModelView(w));
   }
   const d=draft[w.id]||(draft[w.id]=w.boxes.map(()=>""));
-  const chipRows=[],statusEls=[];
-  let checkBtn=null;
-  function syncOb3(){
-    if(!isOb3)return;
-    let targetIdx=-1;
-    areas.forEach((ta,idx)=>{
-      const ok=normT(ta.value).length>=5;
-      if(!ok&&targetIdx===-1)targetIdx=idx;
-    });
-    areas.forEach((ta,idx)=>{
-      const ok=normT(ta.value).length>=5;
-      if(chipRows[idx])chipRows[idx].classList.toggle("ob-glow",idx===targetIdx);
-      if(statusEls[idx]){
-        statusEls[idx].className=ok?"fb good":"mute";
-        statusEls[idx].style.margin=ok?"6px 0 0":"0";
-        statusEls[idx].style.padding=ok?"6px 10px":"0";
-        statusEls[idx].textContent=ok
-          ?(idx<areas.length-1?" 第 "+(idx+1)+" 格砌好了！接著按下面第 "+(idx+2)+" 格的發光按鈕 👇":" 兩格都砌好了！現在按最底發光的黃色大按鈕完成教學 👇")
-          :(idx===targetIdx?"👆 第 "+(idx+1)+" 步：不用打字，順序按下面發光的詞語按鈕，把句子填入空格：":"（先完成上面第 "+(idx)+" 格，再按這裏的按鈕）");
-      }
-    });
-    if(checkBtn)checkBtn.classList.toggle("ob-glow",targetIdx===-1);
-  }
   const areas=w.boxes.map(([name,hint,groups],i)=>{
     const qa=el("div","qa-row"),main=el("div","qa-main"),side=el("div","qa-side");
     const l=el("label","step",name),t=el("textarea");
-    l.style.background=stepBgOf(name,i);t.id="a"+i;l.htmlFor=t.id;
-    t.placeholder=isOb3?"不用自己打字，按旁邊／下面的詞語按鈕就會自動填進來……":hint;
-    t.value=isOb3?"":(d[i]||"");
-    if(isOb3)d[i]="";
-    t.oninput=()=>{d[i]=t.value;save();out.replaceChildren();syncOb3()};
+    l.style.background=stepBgOf(name,i);t.id="a"+i;l.htmlFor=t.id;t.placeholder=hint;t.value=d[i]||"";
+    t.oninput=()=>{d[i]=t.value;save();out.replaceChildren()};
     main.append(l,t);
-    if(!isOb3)side.append(el("div","mute","💡 提示："+hint));
-    const chips=isOb3&&w.model&&w.model[i]?obModelChunks(w.model[i]):boxChipsFor(name,hint,groups);
+    side.append(el("div","mute","💡 本格要求："+hint));
+    const chips=boxChipsFor(name,hint,groups);
     if(chips.length){
-      const stEl=el("div","mute",isOb3?"":"按一下加入詞語：");
       const row=el("div","chips");
-      chips.forEach((c,ck)=>{
-        const b=btn(isOb3?(ck+1)+". "+c:c,"chip",()=>{
-          insert(t,c,isOb3);
-          if(isOb3){b.classList.add("ok");b.disabled=true;b.textContent="✓ "+c;syncOb3()}
-        });
-        row.append(b);
-      });
-      chipRows[i]=row;statusEls[i]=stEl;
-      side.append(stEl,row);
+      chips.forEach(c=>row.append(btn(c,"chip",()=>insert(t,c))));
+      side.append(el("div","mute","按一下插入句型／關鍵詞（再補幾字連成完整句）："),row);
     }
     if(i===0&&demoEl)side.append(demoEl);
     qa.append(main,side);box.append(qa);return t;
   });
-  checkBtn=btn(isOb3?"🎉 檢查答案並完成新手教學（領 180 金幣＋10 能量果）":"🔍 檢查答案（第一層格式提示）","opt primary",()=>{
+  const checkBtn=btn("🔍 檢查答案（第一層格式提示）","opt primary",()=>{
     const a=areas.map(x=>x.value.trim()),res=mark(w,a,peeked),score=res.filter(r=>r[0]).length,total=res.length;
-    if(obActive()===3){
-      const emptyIdx=areas.findIndex(ta=>normT(ta.value).length<5);
-      if(emptyIdx>=0){
-        toast("請先按「第 "+(emptyIdx+1)+" 格」發光框裏的詞語按鈕，把句子填入空格！");
-        if(chipRows[emptyIdx])chipRows[emptyIdx].scrollIntoView({behavior:"smooth",block:"center"});
-        return;
-      }
-      pet.got["ob:done"]=1;delete pet.got["ob:step"];gain({gold:180,fruit:10,xp:30});save();burst(true);chrome();obCelebrate();
-    }
     if(a.some(Boolean))logWriteMiss(res.map((r,i)=>[r[0],r[1],w.boxes[i][0]]));
     const missedTxt=res.map((r,i)=>r[0]?null:w.boxes[i][0]+"（"+r[1]+"）").filter(Boolean);
     const checkDetail=score+"／"+total+(missedTxt.length?"｜待改善："+missedTxt.join("；"):"（格式全過）");
@@ -856,22 +873,19 @@ function form(box,w,typeName,onPass){
     }
   });
   box.append(checkBtn,out);
-  syncOb3();
 }
 let ti=0,qi=0;
 function write(){
+  if(obActive()===3){obDemoWrite();return}
   (function draw(){
     const types=TYPES.map(x=>({name:x.name,how:x.how,qs:x.qs.filter(q=>q.t===baseId())})).filter(x=>x.qs.length);
-    if(obActive()===3){const si=types.findIndex(x=>x.name==="指出／說明題");if(si>=0){ti=si;qi=0}}
     if(!types[ti])ti=0;
     const type=types[ti];if(!type.qs[qi])qi=0;const w=type.qs[qi],box=el("div","card"),pick=el("div","row");
-    if(obActive()!==3){
-      const tab=(row,label,on,fn)=>{const b=btn(label,on?"primary":"",fn);b.setAttribute("aria-pressed",on);row.append(b)};
-      types.forEach((x,k)=>tab(pick,x.name,k===ti,()=>{ti=k;qi=0;draw()}));
-      box.append(el("p","mute","先選題型"),pick,el("p","frame","作答方法："+type.how));
-      if(type.qs.length>1){const r=el("div","row");type.qs.forEach((x,k)=>tab(r,x.tab||("題目 "+(k+1)),k===qi,()=>{qi=k;draw()}));box.append(r)}
-    }
-    form(box,w,type.name,()=>{finish(5,true);reward(30,"w:"+w.id,true)});
+    const tab=(row,label,on,fn)=>{const b=btn(label,on?"primary":"",fn);b.setAttribute("aria-pressed",on);row.append(b)};
+    types.forEach((x,k)=>tab(pick,x.name,k===ti,()=>{ti=k;qi=0;draw()}));
+    box.append(el("p","mute","先選題型"),pick);
+    if(type.qs.length>1){const r=el("div","row");type.qs.forEach((x,k)=>tab(r,x.tab||("題目 "+(k+1)),k===qi,()=>{qi=k;draw()}));box.append(r)}
+    form(box,w,type.name,()=>{finish(5,true);reward(30,"w:"+w.id,true)},type.how);
     view.replaceChildren(box);
   })();
 }
@@ -5477,22 +5491,22 @@ function boxChipsFor(name,hint,groups){
   const out=[],add=x=>{if(x&&!out.includes(x))out.push(x)};
   const s=String(name||"");
   if(/立場/.test(s))["我同意，因為","我部分同意，因為","我不同意，因為"].forEach(add);
-  else if(/觀點|指出/.test(s))["能夠為","一項好處是","有助"].forEach(add);
-  else if(/特徵/.test(s))["整體上升","整體下降","最多","最少","高於"].forEach(add);
-  else if(/資料|扣連/.test(s))["資料指出，"].forEach(add);
-  else if(/數據/.test(s))["例如由","增至","減至","相差"].forEach(add);
-  else if(/建議/.test(s))["建議可","可以透過"].forEach(add);
+  else if(/觀點|指出/.test(s))["首先，","一項好處是","有助於"].forEach(add);
+  else if(/特徵|趨勢/.test(s))["首先，","呈持續上升趨勢","呈下降趨勢","佔比最高","高於"].forEach(add);
+  else if(/資料|扣連/.test(s))["根據資料，","資料指出，"].forEach(add);
+  else if(/數據/.test(s))["資料顯示，由","年的","上升至","下降至","增幅達","相差"].forEach(add);
+  else if(/建議/.test(s))["我建議可","可以透過"].forEach(add);
   else if(/正面/.test(s))["正面方面，"].forEach(add);
   else if(/負面/.test(s))["負面方面，"].forEach(add);
   else if(/另一面/.test(s))["誠然，","然而，"].forEach(add);
   else if(/解說|說明|成效/.test(s))["這反映","由於","，令","，從而"].forEach(add);
-  else if(/扣題/.test(s))["因此，","可見，"].forEach(add);
+  else if(/扣題/.test(s))["由此可見，","因此，"].forEach(add);
   else if(/總結/.test(s))["總括而言，"].forEach(add);
   (groups||[]).forEach(g=>{
     if(g===CAUSE||g===END)return;
     g.slice(0,3).forEach(w=>{if(w&&w.length<=8)add(w)});
   });
-  return out.slice(0,8);
+  return out.slice(0,10);
 }
 
 function pairsOf(term){
@@ -6011,7 +6025,7 @@ function obRender(st){
     "",
     "👇 步驟 1/3：由左至右依序揀「1.職業 → 2.膚色 → 3.頭髮 → 4.五官」，揀完五官後按發光的「完成」開始冒險！",
     "👇 步驟 2/3：試著答對 1 題「配例子」，馬上賺資源！",
-    "👇 步驟 3/3（免打字寫作）：不用自己打字！跟著下方發光框，順序按「1、2、3 詞語按鈕」把句子自動砌入兩格，最後按底部黃色大按鈕即可過關！"
+    "👇 步驟 3/3（免打字填充示範）：先看上方醒目的【官方答題格式】，再點選下方 3 個填充選項完成 1 個特徵句子，即可領獎過關！"
   ];
   b.replaceChildren(pills,el("div","ob-msg",tips[st]||""));
 }
