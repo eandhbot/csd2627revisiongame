@@ -256,6 +256,7 @@ button.deco.locked{background:#eef1f5}
 .map-view canvas{display:block;image-rendering:pixelated;cursor:pointer;margin:0 auto;max-width:100%}
 .map-view.zoom{overflow:auto;height:min(60vh,460px);overscroll-behavior:contain;cursor:grab;scrollbar-width:thin}
 .map-view.zoom canvas{max-width:none}
+.actrow.isle-act{min-height:52px;margin:8px 3px 4px}.actrow.isle-act>.mute{padding:4px 6px;line-height:1.45}
 .next-build{margin:10px 0}
 .site-top{display:flex;gap:12px;align-items:center;margin:6px 3px}.site-top .art{width:102px;height:108px;flex:none}
 #build-list h3{font-size:1rem;margin:12px 3px 4px}
@@ -406,6 +407,13 @@ button.look canvas,.look canvas{width:64px;max-width:none}
 .fmt-pill{font-weight:800;font-size:.95rem;padding:4px 10px;border:2px solid var(--line);color:var(--ink)}
 .fmt-arr{font-weight:900;color:#9a3412}
 .fmt-rule{font-size:.96rem;font-weight:700;color:#451a03;background:#fffdf5;padding:7px 10px;border-left:4px solid #d97706;margin-top:6px;line-height:1.5}
+.fmt-detail{margin-top:8px;background:#fffdf6;border:2px solid #e0a82e;padding:6px 10px}
+.fmt-detail>summary{cursor:pointer;font-weight:900;color:#7c2d12;font-size:.96rem;padding:2px 0;user-select:none}
+.fmt-grid{display:grid;gap:8px;margin-top:8px}
+@media (min-width:720px){.fmt-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.fmt-box{background:#fff;border:2px solid var(--line);padding:8px 10px;font-size:.92rem;line-height:1.55}
+.fmt-box strong{display:block;font-size:.96rem;color:#7c2d12;margin-bottom:4px;padding-bottom:3px;border-bottom:2px dashed #f3d078}
+.fmt-box ul{margin:0;padding-left:18px}.fmt-box li{margin:3px 0}
 .ob-fill-sent{background:#fff;border:3px solid var(--line);padding:14px;margin:10px 3px;font-size:1.12rem;line-height:1.9;font-weight:700}
 .ob-blank{display:inline-block;padding:2px 10px;margin:0 3px;border:2px dashed #d97706;background:#fff8db;color:#9a3412;border-radius:4px}
 .ob-blank.filled{border-style:solid;border-color:var(--line);color:var(--ink)}
@@ -554,24 +562,50 @@ const PAIRS=[
 ["經濟全球化","金融市場融合","金融市場融合只講「資金和金融市場」互相連接，例如跨境買賣股票和基金；經濟全球化範圍更大，包括貨物、服務、人才和資訊的流動。"],
 ["國際分工","跨國企業","跨國企業是「誰」：在多個國家或地區經營業務的公司。國際分工是「怎樣生產」：生產工序拆開，由不同地方按優勢負責。講工序分佈多地，揀國際分工；講公司在多地開業，揀跨國企業。"],
 ["一國兩制","基本法","「一國兩制」是方針：國家主體實行社會主義制度，港澳保持原有的資本主義制度。《基本法》是法律條文：把這方針寫進全國性法律，訂明香港制度和居民權利義務。"],
+["憲制關係","基本法","憲制關係講國家與香港特區的地位和權力來源（單一制下《憲法》與《基本法》共同構成憲制基礎，主權治權在國家）；《基本法》則是訂明特區各項制度的全國性法律條文。"],
+["中央全面管治權","高度自治權","中央全面管治權是源頭，既包括中央直接行使的權力（外交、防務、任命主要官員、人大釋法），也包括授權香港高度自治；高度自治權是香港獲授權自行行使的行政管理權、立法權、獨立司法權和終審權。"],
+["《香港國安法》","《維護國家安全條例》","《香港國安法》由全國人大常委會制定並列入《基本法》附件三在港公布實施，針對分裂國家等四類罪行；《維護國家安全條例》是香港履行《基本法》第23條憲制責任自行制定的本地法律，兩者兼容互補。"],
+["行政主導","司法獨立","行政主導指以行政長官為首的特區政府在制定政策和法案議程上居主導地位，並與立法會互相配合和制衡；司法獨立指法院審判案件不受行政、立法或任何干涉。"],
+["法治","無罪推定","法治是整體原則（人人守法、法律面前人人平等、公權力受法律制約）；無罪推定是公平審訊下的具體刑事司法原則（被告在法庭定罪前均假定清白無罪）。"],
+["基本權利與義務","政治參與","基本權利與義務涵蓋《基本法》保障的各類權利（如人身自由、私有財產權、言論及信仰自由）和守法義務；政治參與專指市民透過投票、參選、諮詢等合法途徑參與公共事務。"],
 ["國民身份認同","歸屬感","歸屬感可以對任何群體（班級、學校、社區），重點是「覺得自己是一分子」。國民身份認同專指對國家：認識自己是中國公民，並對國家有認同感和責任感。"],
 ["國民身份認同","公民身份","公民身份是法律地位（是否公民、享有甚麼法定權利與義務）；國民身份認同是內心態度（是否認同自己屬於國家、關心國家）。"],
+["人民代表大會制度","政治協商制度","人民代表大會制度是根本政治制度，全國人大是最高國家權力機關（擁有立法、決定和監督權）；政治協商制度是基本政治制度，政協是匯聚各黨派與各界政治協商、民主監督、參政議政的機構，並非國家權力機關。"],
 ["多元文化","兼收並蓄","多元文化描述「並存狀態」：不同文化在同一社會並存、互相尊重。兼收並蓄描述「吸收融合」：吸收外來文化再改良成新特色，例如茶餐廳的港式奶茶。"],
 ["文化傳承","非物質文化遺產","非物質文化遺產是「項目本身」（代代相傳的技藝、節慶習俗）；文化傳承是「傳下去的行動」（教導下一代、保存和推廣）。"],
+["非物質文化遺產","物質文化遺產","非物質文化遺產是無形的傳統技藝與習俗（如粵劇、太平清醮、涼茶）；物質文化遺產是有形的歷史建築與考古文物（如李鄭屋漢墓、聚星樓、騎樓）。"],
+["文化傳承","文化創新","文化傳承重在把原有傳統技藝與價值觀保存並教給下一代；文化創新則是在保留傳統精髓的同時加入現代科技、新媒介或新設計（如VR古畫展、國潮服飾）。"],
 ["綜合國力","民生","綜合國力看國家整體實力（經濟、科技、國防、文化總和）；民生看居民日常生活（收入、教育、醫療、住屋）。討論市民生活質素改善時，重點是民生。"],
+["硬實力","軟實力","硬實力是有形、可量化的物質力量（經濟GDP、資源、科技專利、國防軍事）；軟實力是無形、難以量化的感召力（文化魅力、教育水平、外交信譽）。"],
 ["高質量發展","科技創新","科技創新是研發並應用新技術；高質量發展是整體發展方向，除創新外亦兼顧協調、綠色、開放和共享，不只追求增長速度。"],
 ["融入國家發展大局","粵港澳大灣區","粵港澳大灣區是具體區域合作平台（港澳＋廣東九市）；融入國家發展大局是香港整體發展方向（配合國家規劃、貢獻國家同時發展自己）。參與大灣區是融入的途徑之一。"],
+["更緊密經貿關係安排","粵港澳大灣區","更緊密經貿關係安排（CEPA）是內地與香港之間的自由貿易協議（港貨零關稅、放寬服務貿易准入）；粵港澳大灣區則是港澳與珠三角九市的區域城市群發展規劃。"],
 ["國際合作","國際影響力","國際合作是各國「共同商討和行動」；國際影響力是一國「主張受重視、有話語權」。"],
 ["負責任大國","人道救援","人道救援是災難時的具體搜救與物資援助；負責任大國是主動承擔國際責任的角色形象（包括救援、減排、維和等）。"],
+["人道救援","對外發展援助","人道救援針對突發天災或危機（緊急派搜救隊、送帳篷藥品救急）；對外發展援助則是長遠協助發展中國家建鐵路醫院及培訓技術人才，提升其自力更生能力。"],
 ["人工智能","大數據","大數據是「龐大資料」本身，透過分析找出規律；人工智能是讓電腦具備辨認、理解、生成等能力。題目重點若是「分析大量紀錄找出喜好」，屬大數據。"],
+["雲端儲存","大數據","雲端儲存是透過互聯網將文件存放在遠端伺服器以便跨裝置存取；大數據則是收集並挖掘海量資料以找出預測規律。"],
 ["資訊素養","虛假資訊","虛假資訊是「不實或誤導內容」這個問題；資訊素養是市民「查證來源、判斷真偽、負責任分享」的能力。"],
+["回音室效應","數碼鴻溝","回音室效應指社交平台演算法只推送同類觀點，令用戶困在同溫層而強化偏見；數碼鴻溝則指長者或弱勢社群因缺乏器材或技能而難以使用數碼服務的差距。"],
 ["可持續發展","減廢回收","減廢回收是源頭減廢和循環再用的具體行動；可持續發展是整體原則（兼顧經濟、社會、環境，不損害後代需要）。"],
 ["可持續發展","可再生能源","可再生能源（風能、太陽能）是能源種類；可持續發展是兼顧經濟、社會、環境的發展原則。"],
-["公共衞生","個人責任","公共衞生從社會整體出發（政府監測、控煙、防疫以保障全民健康）；個人責任指市民自己做好本分（戴口罩、清積水）。"]
+["公共衞生","個人責任","公共衞生從社會整體出發（政府監測、控煙、防疫以保障全民健康）；個人責任指市民自己做好本分（戴口罩、清積水）。"],
+["傳染病","非傳染病","傳染病由病毒或細菌等病原體引起並可人傳人或經媒介傳播（如流感、登革熱）；非傳染病（生活模式病）不具傳染性，主要與高油鹽糖飲食、缺乏運動、吸煙酗酒等習慣相關（如糖尿病、心臟病）。"]
 ];
 /* 避免把「同樣說得通」的概念抽作錯誤選項 */
 const NOT_OPT={
 "香港回歸後繼續使用港元，保持原有的資本主義制度和生活方式。":["基本法"],
+"香港回歸後繼續使用港元、保留自由港和普通法制度，與內地主體實行的社會主義制度並存。":["基本法","高度自治權"],
+"年滿18歲的香港永久性居民登記成為選民，在立法會換屆選舉投票選出代表。":["基本權利與義務","基本法"],
+"市民出席政府舉辦的《施政報告》地區諮詢會，就青年住屋和交通政策表達意見。":["基本權利與義務"],
+"合資格選民在選舉中投票，或向政府諮詢提交意見，均屬市民合法的＿＿。":["基本權利與義務"],
+"除了政治和軍事安全外，當局亦同步防範金融市場波動、關鍵基建網絡攻擊、人工智能算法風險與生物安全威脅。":["國家安全"],
+"2020年6月30日全國人大常委會將該法列入《基本法》附件三在港公布實施，明確懲治分裂國家、顛覆國家政權等四類罪行。":["國家安全","《維護國家安全條例》"],
+"香港設立由行政長官擔任主席的維護國家安全委員會，並由指定法官審理危害國家安全犯罪案件。":["國家安全","行政長官"],
+"香港立法會於2024年3月三讀通過本地法律，完成《基本法》第23條規定的立法憲制責任。":["國家安全","基本法"],
+"法官審理案件時只根據法律條文和呈堂證據裁決，不受行政機關、立法機關或社會輿論干預。":["法治"],
+"市民認為某公共機構的行政決定超越法定權限，向高等法院申請司法覆核，由法院獨立審視該決定是否合法。":["法治"],
+"一名刑事案件疑犯在法庭正式裁定罪名成立前，在法律上仍被假定為清白，並有權保持緘默及聘請律師辯護。":["法治","司法獨立","基本權利與義務"],
 "志偉認識國家的歷史和文化後，以身為中國人為榮。":["歸屬感"],
 "地震後，救援隊帶搜救犬和裝備到災區搜救。":["負責任大國"],
 "網上商店分析大量購物紀錄，找出顧客喜好。":["人工智能"],
@@ -640,13 +674,25 @@ function learn(){
     view.replaceChildren(box);
   })();
 }
+const quizSeen={};
+function pickQuizRound(list,key,limit){
+  if(list.length<=limit)return shuffle(list);
+  const seen=quizSeen[key]||(quizSeen[key]=new Set());
+  let fresh=shuffle(list.filter(x=>!seen.has(x[0])));
+  if(fresh.length<limit){seen.clear();fresh=shuffle(list)}
+  const out=[],usedAns=new Set(),rest=[];
+  fresh.forEach(x=>{if(out.length<limit&&!usedAns.has(x[1])){out.push(x);usedAns.add(x[1])}else rest.push(x)});
+  while(out.length<limit&&rest.length)out.push(rest.shift());
+  out.forEach(x=>seen.add(x[0]));
+  return shuffle(out);
+}
 function quiz(list,lv,ask){
-  const C=base().c;
-  let queue=shuffle(list),n=0,first=0;const total=list.length,retried=new Set();
+  const C=base().c,allN=list.length,round=pickQuizRound(list,baseId()+":"+lv,12);
+  let queue=round.slice(),n=0,first=0;const total=queue.length,retried=new Set();
   (function draw(){
-    if(!queue.length){finish(lv);view.replaceChildren(el("div","fb good","過關！"+total+" 題中，第一次就答對 "+first+" 題。"),next(),btn("再玩一次","opt",()=>go(lv)));return}
+    if(!queue.length){finish(lv);view.replaceChildren(el("div","fb good","過關！"+total+" 題中，第一次就答對 "+first+" 題。"+(allN>total?"（題庫共有 "+allN+" 題，按「再玩一次」會抽取其他新題目！）":"")),next(),btn("再玩一次","opt",()=>go(lv)));return}
     const item=queue[0],[text,ans]=item,box=el("div","card"+(obActive()===2?" ob-glow":""));
-    box.append(el("p","mute","已完成 "+n+"／"+total+"｜"+ask),el("p",null,text));
+    box.append(el("p","mute","已完成 "+n+"／"+total+(allN>total?"（題庫共 "+allN+" 題）":"")+"｜"+ask),el("p",null,text));
     const ban=NOT_OPT[text]||[],pool=C.map((_,i)=>i).filter(i=>i!==ans&&!ban.includes(C[i].t));
     const rival=pool.filter(i=>pairsOf(C[ans].t).some(([o])=>o===C[i].t));
     let others=rival.length&&Math.random()<.8?[shuffle(rival)[0]]:[];
@@ -741,16 +787,131 @@ function mark(w,a,peeked){
 }
 function dataTable(rows){const tb=el("table");rows.forEach((r,i)=>{const tr=el("tr");r.forEach(c=>tr.append(el(i?"td":"th",null,c)));tb.append(tr)});return tb}
 const TYPE_FORMULA={
-  "數據題":[["① 先寫趨勢／最高最低","#ffc2d4"],["② 由____年的____上升／下降至____年的____（增幅／相差____）","#ffe27a"]],
-  "指出／說明題":[["① 直接指出 1 個要點","#ffc2d4"],["② 由於……，從而……（因果說明）","#b8ecaa"]],
-  "解釋題":[["① 觀點回應題目","#ffc2d4"],["② 根據資料……","#ffe27a"],["③ 這反映（概念）＋由於…從而…","#b8ecaa"],["④ 因此／由此可見（扣題）","#d6c8ff"]],
-  "討論題":[["① 正面論點＋資料因果","#ffc2d4"],["② 負面／另一面論點＋因果","#ffe27a"]],
-  "建議題":[["① 具體可行建議","#ffc2d4"],["② 扣連資料情況","#ffe27a"],["③ 由於…從而…解釋成效","#b8ecaa"],["④ 因此（扣題）","#d6c8ff"]],
-  "看法／立場題":[["① 明確表態（同意／不同意）","#ffc2d4"],["② 論點＋資料＋概念因果","#ffe27a"],["③ 誠然…但…回應另一面","#b8ecaa"],["④ 總括重申立場","#d6c8ff"]]
+  "數據題":[["① 標示趨勢／比較特徵","#ffc2d4"],["② 由____年的____升／跌至____年的____（增幅／相差____）","#ffe27a"]],
+  "指出／說明題":[["① 標示並概括重點","#ffc2d4"],["② 根據資料舉證","#ffe27a"],["③ 簡要說明為何構成該情況","#b8ecaa"]],
+  "解釋題":[["① 主題論點","#ffc2d4"],["② 引用資料／例子","#ffe27a"],["③ 套概念＋由於…令…從而…","#b8ecaa"],["④ 因此（扣回題眼）","#d6c8ff"]],
+  "討論題":[["① 正面／機遇段（論點＋資料＋因果）","#ffc2d4"],["② 負面／挑戰段（論點＋資料＋因果）","#ffe27a"]],
+  "建議題":[["① 主體＋具體可行措施","#ffc2d4"],["② 對準資料痛點","#ffe27a"],["③ 解釋如何運作及預期成效","#b8ecaa"],["④ 扣題","#d6c8ff"]],
+  "看法／立場題":[["① 開首鮮明表態","#ffc2d4"],["② 論點＋資料＋就你所知","#ffe27a"],["③ 誠然…然而…駁論另一面","#b8ecaa"],["④ 總括重申立場","#d6c8ff"]]
 };
-function fmtCard(typeName,howText){
-  const c=el("div","fmt-card"),steps=TYPE_FORMULA[typeName]||[["① 指出要點","#ffc2d4"],["② 引用資料及解釋","#b8ecaa"]];
-  c.append(el("div","fmt-title","📌 【"+typeName+"】官方答題格式（必看！）"));
+const TYPE_GUIDE={
+  "數據題":{
+    think:[
+      "① 先看清題目要求描述「整體趨勢」、「最高／最低比較」還是「佔比變化」",
+      "② 圈出表內起止年份、單位（如 %、萬、億元）及最顯著的倍數或差額",
+      "③ 先用一句概括變化方向，再引用數字作證，切忌只抄數字而不歸納"
+    ],
+    frame:[
+      "① 標示特徵：「第一項特徵是【項目】呈持續上升／下降趨勢。」",
+      "② 引用起止數據：「資料顯示，【指標】由____年的____上升／下降至____年的____」",
+      "③ 補充幅度：「（增幅約____／相差____），反映增長顯著。」"
+    ],
+    tips:[
+      "寫齊「年份＋準確數字＋單位」，切勿漏寫 % 或「萬／億」",
+      "如有分項數據，可多比較「最高 vs 最低」或「升幅最快的一項」",
+      "每項特徵寫 2 句完整句子即可，準確簡潔最取分"
+    ]
+  },
+  "指出／說明題":{
+    think:[
+      "① 看清題眼要你指出甚麼（例如：現象？困難？關注？疑慮？優勢？）",
+      "② 回到資料圈出對應線索，用自己的文字濃縮概括成清晰重點",
+      "③ 每個重點都要「概括重點 ＋ 簡單說明」，絕不能只寫兩三個單詞"
+    ],
+    frame:[
+      "① 標示語＋重點：「第一項困難／關注／特徵是……」",
+      "② 引用資料：「根據資料，……（摘錄關鍵事實或數據，勿整段照抄）」",
+      "③ 簡要說明：「這反映／導致……，因此構成上述關注。」"
+    ],
+    tips:[
+      "開首用「第一項……是……」點明重點，閱卷員一眼即見得分位",
+      "善用「根據資料，……」引出具體事例或數字作證據",
+      "每個重點寫 2–3 句即可，清晰到位不用寫太長"
+    ]
+  },
+  "解釋題":{
+    think:[
+      "① 分清因果方向：題目問「原因（為何出現）」還是「影響／如何促進（帶來甚麼結果）」？",
+      "② 把資料線索配對本課題概念詞（如法治、優勢互補、資訊素養）",
+      "③ 推論切忌「跳步」，要用因果詞一步步推到題目問的核心字眼"
+    ],
+    frame:[
+      "① 主題句：「首先，【措施／現象】有助促進……」",
+      "② 引用證據：「資料A指出，……（6分題可加『就我所知，……』）」",
+      "③ 概念＋因果鏈：「這體現【概念詞】；由於……，令……，從而……」",
+      "④ 扣題句：「因此，這能有效推動【題目關鍵字】。」"
+    ],
+    tips:[
+      "解釋句是得分關鍵：記得自然融入 1–2 個課題概念詞",
+      "若題目寫明「參考資料及就你所知」，必須補充一個資料以外的真實例子",
+      "每個論點獨立成段（每段約 3–4 句），層次最清晰"
+    ]
+  },
+  "討論題":{
+    think:[
+      "① 留意題目要求雙面剖析（如「正面與負面影響」或「機遇與挑戰」）",
+      "② 選取不同角度切入（如經濟、民生、環境、文化或不同持份者）",
+      "③ 正反兩面均須引用資料／例子並作因果推論，篇幅保持均衡"
+    ],
+    frame:[
+      "① 正面／機遇段：「正面而言，……根據資料……由於……從而帶來好處。」",
+      "② 負面／挑戰段：「另一方面，在挑戰上……資料顯示……若缺乏規管便會引致……」"
+    ],
+    tips:[
+      "每段開首用「正面方面，……」與「然而在負面影響方面，……」清楚區分",
+      "避免兩段重複同一件事的正反話，宜選兩個具體不同層面分析",
+      "每段寫 3–4 句，做到有觀點、有證據、有推論"
+    ]
+  },
+  "建議題":{
+    think:[
+      "① 先看題目有否指定行動主體（如「政府」、「學校」、「企業」或「個人」）",
+      "② 針對資料揭示的痛點或漏洞「對症下藥」，措施必須具體可行（勿只寫「加強宣傳」四字）",
+      "③ 必須清楚解釋「措施怎樣執行」以及「為何能解決該問題」"
+    ],
+    frame:[
+      "① 主體＋具體做法：「首先，建議【主體】推行【具體措施／計劃】……」",
+      "② 扣連資料痛點：「針對資料提到……的問題／不足，」",
+      "③ 解釋預期成效：「透過……能令……，從而有效改善……（扣題）。」"
+    ],
+    tips:[
+      "寫清「誰做＋做甚麼＋怎樣做」（例：政府資助屋苑增設智能廚餘機並提供積分獎賞）",
+      "多項建議宜從不同層面提出（如：立法規管、宣傳教育、經濟誘因／基建配套）",
+      "每項建議獨立成段，約 3–4 句寫明做法與成效"
+    ]
+  },
+  "看法／立場題":{
+    think:[
+      "① 第一句必須明確表態（如「我在很大程度上同意」／「我同意」），切忌寫「一半一半」",
+      "② 全文立場前後一致，構思 2 個支持立場的不同角度論點（綜合所有資料＋就你所知）",
+      "③ 8分高分關鍵是加入「駁論段」：先指出另一面看法或限制，再解釋為何你的立場仍然更成立"
+    ],
+    frame:[
+      "① 開首表態：「我（在很大程度上）同意……，以下從多方面分析。」",
+      "② 支持論點（2段）：「首先／其次，……根據資料……加上就我所知……可見……」",
+      "③ 回應另一面：「誠然，有人擔心……；然而，只要……／長遠而言……故無損上述立場。」",
+      "④ 總結重申：「總括而言，……因此我重申（與開首一致的立場）。」"
+    ],
+    tips:[
+      "善用「誠然……然而……」處理反方觀點，展現多角度思辨能力",
+      "檢查有否用齊題目提供的多則資料（如資料A及資料B）與個人所知時事例子",
+      "分段清晰：開首 → 論點一 → 論點二 → 駁論另一面 → 總結"
+    ]
+  }
+};
+function examTypeOf(q){
+  const v=q.verb||"",s=q.q||"";
+  if(v==="描述"||/數據|趨勢|變化特徵/.test(s))return "數據題";
+  if(v==="你是否同意"||v==="有多重要"||/多大程度|是否同意|有多重要/.test(s))return "看法／立場題";
+  if(v==="建議"||/提出.*建議|可行措施|解決方法/.test(s))return "建議題";
+  if(/正面和負面|正面及負面|利弊|好處和挑戰|機遇與挑戰/.test(s))return "討論題";
+  if((v==="指出"||v==="說明")&&!/如何|為何|為甚麼/.test(s))return "指出／說明題";
+  return "解釋題";
+}
+function fmtCard(typeName,howText,opts){
+  opts=opts||{};
+  const c=el("div","fmt-card"),steps=TYPE_FORMULA[typeName]||[["① 指出要點","#ffc2d4"],["② 引用資料及解釋","#b8ecaa"]],g=TYPE_GUIDE[typeName]||TYPE_GUIDE["解釋題"];
+  c.append(el("div","fmt-title","📌 【"+typeName+"】答題攻略與官方結構"));
   const row=el("div","fmt-steps");
   steps.forEach(([txt,bg],i)=>{
     if(i)row.append(el("span","fmt-arr","➜"));
@@ -758,7 +919,17 @@ function fmtCard(typeName,howText){
   });
   c.append(row);
   if(howText)c.append(el("div",null,howText));
-  c.append(el("div","fmt-rule","⌨️ 免打字按鈕用法：作答需寫成「完整句子」（不能只擺單詞）。先按旁邊的「句型／關鍵詞按鈕」填入骨架，再補幾個字連成通順句子即可！"));
+  const det=el("details","fmt-detail");det.open=opts.open!==false;
+  det.append(el("summary",null,"💡 拆題思考・答題框架・取分要訣（按一下開／關）"));
+  const grid=el("div","fmt-grid");
+  [["🧭 思考方向",g.think],["📋 答題框架（每點結構）",g.frame],["📝 具體例子與要訣",g.tips]].forEach(([hd,arr])=>{
+    const b=el("div","fmt-box"),ul=el("ul");
+    b.append(el("strong",null,hd));
+    arr.forEach(item=>ul.append(el("li",null,item)));
+    b.append(ul);grid.append(b);
+  });
+  det.append(grid);c.append(det);
+  if(opts.chipRule!==false)c.append(el("div","fmt-rule","⌨️ 免打字按鈕用法：作答需寫成「完整句子」（不能只擺單詞）。先按旁邊的「句型／關鍵詞按鈕」填入骨架，再補幾個字連成通順句子即可！"));
   return c;
 }
 function obDemoWrite(){
@@ -2740,14 +2911,24 @@ function mapBase(){
   [[96,300,"#ff6f9c"],[356,290,"#4aa8f0"],[226,356,"#ffd23f"]].forEach(([x,y,col])=>{R(g,x,y-8,1,10,"#8a5a32");T(g,x,y-13,9,6,col);R(g,x-3,y-11,2,3,"#fff");R(g,x+2,y-11,2,3,"#fff")});
   return mapBaseCache=c;
 }
-let mapZoom=null,mapScroll=null;
+let mapZoom=null,mapScroll=null,myIslePos=[222,232],myIsleFace=1,isleKeyCleanup=null;
+function clampIslePos(x,y){
+  if(y>=262&&y<=276&&x<64)return [Math.max(8,x),Math.max(263,Math.min(275,y))];
+  const dx=(x-220)/190,dy=(y-198)/160,q=Math.hypot(dx,dy),a=Math.atan2(dy,dx);
+  const lim=.98*(1+.045*Math.sin(3*a+1)+.03*Math.sin(7*a)+.018*Math.sin(13*a+2));
+  if(q>lim&&q>0){x=220+dx*(lim/q)*190;y=198+dy*(lim/q)*160}
+  return [Math.max(8,Math.min(MAP_W-8,x)),Math.max(50,Math.min(358,y))];
+}
 /* data()：回傳最新小島資料；pick(i)：按了某個建築位置；locked(r)：按了未開放地區 */
 function islandMap(data,pick,locked){
+  if(isleKeyCleanup){isleKeyCleanup();isleKeyCleanup=null}
   const box=el("div","isle-map"),bar=el("div","map-bar"),view_=el("div","map-view"),c=cv(MAP_W*MR*2,MAP_H*MR*2),g=c.getContext("2d");
-  g.setTransform(2,0,0,2,0,0);c.style.imageRendering="auto";g.imageSmoothingEnabled=false;c.setAttribute("role","img");c.setAttribute("aria-label","公民島地圖。按建築或工地看詳情；也可以用下面的建築清單。");view_.append(c);
+  const actRow=el("div","actrow isle-act"),tip=el("span","mute","💡 點擊島上任何位置，或按下方方向掣／鍵盤方向鍵（WASD），即可在公民島自由行走！"),actBtn=btn("","primary act",()=>{if(nearAct)nearAct.fn()}),pad=el("div","pad");
+  actBtn.hidden=true;actRow.append(tip,actBtn);
+  g.setTransform(2,0,0,2,0,0);c.style.imageRendering="auto";g.imageSmoothingEnabled=false;c.setAttribute("role","img");c.setAttribute("aria-label","公民島地圖。點擊島上任何位置可自由行走，按建築或工地看詳情；也可以用下方方向掣或鍵盤方向鍵移動。");view_.append(c);
   if(mapZoom==null)mapZoom=innerWidth<760;
-  let frame=0,known=null,moved=false;const drop={};
-  const zoomBtn=btn("","small",()=>{mapZoom=!mapZoom;size();focus(lastRegion)});zoomBtn.id="map-zoom";
+  let frame=0,known=null,moved=false,walkDest=null,nearAct=null,nearKey="";const drop={},isleTrail=[],keysDown=new Set(),heldDir={x:0,y:0};
+  const zoomBtn=btn("","small",()=>{mapZoom=!mapZoom;size();if(mapZoom)centerOnMe();else focus(lastRegion)});zoomBtn.id="map-zoom";
   let lastRegion=0;
   const chips=el("div","map-chips");
   function size(){view_.classList.toggle("zoom",mapZoom);zoomBtn.textContent=ic("magnify")+" "+(mapZoom?"看全島":"放大");c.style.width=mapZoom?"max(760px, 135%)":"100%"}
@@ -2755,24 +2936,86 @@ function islandMap(data,pick,locked){
     lastRegion=r;const list=PLOT.filter((_,i)=>regionOf(i)===r),x=list.reduce((s,p)=>s+p[0],0)/list.length,y=list.reduce((s,p)=>s+p[1],0)/list.length-14,k=c.clientWidth/MAP_W;
     view_.scrollTo({left:x*k-view_.clientWidth/2,top:y*k-view_.clientHeight/2,behavior:"auto"});
   }
+  function centerOnMe(sayHi){
+    const meW=walkers.find(w=>w.p.mine);if(!meW)return;
+    if(mapZoom&&view_.clientWidth){const k=c.clientWidth/MAP_W;view_.scrollTo({left:meW.x*k-view_.clientWidth/2,top:(meW.y-16)*k-view_.clientHeight/2,behavior:"auto"})}
+    if(sayHi){speech={w:meW,t:frame+32,txt:meW.p.n+"：「我在這裏！點地圖或按方向鍵一起逛公民島吧！」"};draw()}
+  }
   function paintChips(){
     const d=data();if(!d)return;
     const stamp=REGIONS.map((_,r)=>(regionOpen(d,r)?"o":"l")+PLOT.filter((_,i)=>regionOf(i)===r&&builtAt(d,i)).length).join("");
     if(chips.dataset.s===stamp)return;chips.dataset.s=stamp;
     chips.replaceChildren(...REGIONS.map((R_,r)=>{const open=regionOpen(d,r),n=PLOT.filter((_,i)=>regionOf(i)===r&&builtAt(d,i)).length,b=btn((open?"":ic("lock")+" ")+R_.name+(open?" "+n+"/4":""),"chip",()=>{if(!mapZoom){mapZoom=true;size()}focus(r);if(!open)locked(r)});b.dataset.region=r;return b}));
   }
-  bar.append(chips,zoomBtn);box.append(bar,view_);
+  function padBtn(iconName,label,dx,dy,clickFn){
+    const b=btn(ic(iconName),"k",()=>{if(clickFn){clickFn();return}nudgeMe(dx*18,dy*16)});
+    b.dataset.key=iconName;b.setAttribute("aria-label",label);b.append(el("span",null,label));
+    if(dx||dy){
+      let held=false;
+      const off=()=>{if(!held)return;held=false;if(heldDir.x===dx)heldDir.x=0;if(heldDir.y===dy)heldDir.y=0};
+      b.addEventListener("pointerdown",e=>{e.preventDefault();held=true;heldDir.x=dx;heldDir.y=dy;walkDest=null});
+      ["pointerup","pointerleave","pointercancel"].forEach(t=>b.addEventListener(t,off));
+      b.addEventListener("click",e=>{if(e.detail>0)e.preventDefault()});
+    }
+    return b;
+  }
+  function nudgeMe(dx,dy){
+    const meW=walkers.find(w=>w.p.mine);if(!meW)return;
+    const [tx,ty]=clampIslePos(meW.x+dx,meW.y+dy);
+    meW.tx=tx;meW.ty=ty;walkDest={x:tx,y:ty};
+    if(dx){meW.face=dx<0?-1:1;myIsleFace=meW.face}
+  }
+  pad.append(
+    padBtn("left","向左",-1,0),
+    padBtn("upk","向上",0,-1),
+    padBtn("downk","向下",0,1),
+    padBtn("right","向右",1,0),
+    padBtn("compass","找我",0,0,()=>centerOnMe(true))
+  );
+  bar.append(chips,zoomBtn);box.append(bar,view_,actRow,pad);
+  const keyMap={ArrowLeft:[-1,0],a:[-1,0],A:[-1,0],ArrowRight:[1,0],d:[1,0],D:[1,0],ArrowUp:[0,-1],w:[0,-1],W:[0,-1],ArrowDown:[0,1],s:[0,1],S:[0,1]};
+  const onKey=e=>{
+    if(!box.isConnected){if(isleKeyCleanup)isleKeyCleanup();return}
+    if(document.getElementById("modal")||document.getElementById("ob-modal"))return;
+    const ae=document.activeElement,tagN=ae&&ae.tagName;
+    if(tagN==="INPUT"||tagN==="TEXTAREA"||tagN==="SELECT"||(ae&&ae.isContentEditable))return;
+    if(e.key==="Enter"&&nearAct){e.preventDefault();nearAct.fn();return}
+    if(!keyMap[e.key])return;
+    if(e.key.startsWith("Arrow"))e.preventDefault();
+    keysDown.add(e.key);walkDest=null;
+  };
+  const offKey=e=>{keysDown.delete(e.key)};
+  const clearKeys=()=>{keysDown.clear();heldDir.x=0;heldDir.y=0};
+  window.addEventListener("keydown",onKey);window.addEventListener("keyup",offKey);window.addEventListener("blur",clearKeys);
+  isleKeyCleanup=()=>{clearKeys();window.removeEventListener("keydown",onKey);window.removeEventListener("keyup",offKey);window.removeEventListener("blur",clearKeys)};
   /* 滑鼠拖動地圖（手機和平板用手指掃動） */
   let drag=null;
   view_.addEventListener("pointerdown",e=>{moved=false;if(e.pointerType==="mouse"&&e.button===0)drag={x:e.clientX,y:e.clientY,l:view_.scrollLeft,t:view_.scrollTop}});
   view_.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>6)moved=true;if(moved){view_.scrollLeft=drag.l-dx;view_.scrollTop=drag.t-dy}});
   ["pointerup","pointerleave","pointercancel"].forEach(t=>view_.addEventListener(t,()=>drag=null));
+  function talkNpc(hit){
+    speech={w:hit,t:frame+32,txt:hit.p.n+"：「"+FACTS[Math.floor(Math.random()*FACTS.length)]+"」"};draw();
+  }
+  function openSite(d,i){
+    if(!regionOpen(d,regionOf(i))&&!builtAt(d,i))locked(regionOf(i));else pick(i);
+  }
   c.onclick=e=>{
     if(moved){moved=false;return}const d=data();if(!d)return;
     const rc=c.getBoundingClientRect(),x=(e.clientX-rc.left)/rc.width*MAP_W,y=(e.clientY-rc.top)/rc.height*MAP_H;
-    const hit=walkers.find(w=>Math.abs(w.x-x)<12&&y<w.y+4&&y>w.y-34);if(hit){speech={w:hit,t:frame+28,txt:hit.p.n+"：「"+FACTS[Math.floor(Math.random()*FACTS.length)]+"」"};draw();return}
-    let best=-1,bd=40;PLOT.forEach(([px,py],i)=>{const dd=Math.hypot(px-x,py-18-y);if(dd<bd){bd=dd;best=i}});
-    if(best<0)return;if(!regionOpen(d,regionOf(best)))locked(regionOf(best));else pick(best);
+    const meW=walkers.find(w=>w.p.mine);
+    const hit=walkers.find(w=>!w.p.mine&&Math.abs(w.x-x)<13&&y<w.y+5&&y>w.y-34);
+    if(hit){
+      if(meW){const [tx,ty]=clampIslePos(hit.x+(meW.x<=hit.x?-15:15),hit.y+2);meW.tx=tx;meW.ty=ty;walkDest={x:tx,y:ty,onArrive:()=>talkNpc(hit)}}
+      talkNpc(hit);return;
+    }
+    let best=-1,bd=22;PLOT.forEach(([px,py],i)=>{const dd=Math.hypot(px-x,py-14-y);if(dd<bd){bd=dd;best=i}});
+    if(best>=0){
+      const [px,py]=PLOT[best],[tx,ty]=clampIslePos(px,py+10);
+      if(!meW||Math.hypot(meW.x-tx,meW.y-ty)<30||(walkDest&&walkDest.site===best)){walkDest=null;openSite(d,best);return}
+      meW.tx=tx;meW.ty=ty;walkDest={x:tx,y:ty,site:best,onArrive:()=>{const cur=data();if(cur)openSite(cur,best)}};
+      draw();return;
+    }
+    if(meW){const [tx,ty]=clampIslePos(x,y);meW.tx=tx;meW.ty=ty;walkDest={x:tx,y:ty};if(Math.abs(tx-meW.x)>.5){meW.face=tx<meW.x?-1:1;myIsleFace=meW.face}draw()}
   };
   /* ---- 居民 ---- */
   let speech=null;
@@ -2794,19 +3037,98 @@ function islandMap(data,pick,locked){
     const list=[{n:me?me.n:"我",av:pet.av,wear:wearList(),fa:myFa,pet:pet,mine:true},...((d.spirits)||[]).filter(s=>!me||s.n!==me.n).slice(0,9)];
     if(list.length<4)list.push({n:"島長",av:{s:0,h:0,c:6,o:2,j:7},wear:[]},{n:"小敏",av:{s:0,h:3,c:1,o:1,e:2},wear:[]});
     const key=list.map(p=>[p.n,p.av,p.wear,p.fa]).map(x=>JSON.stringify(x)).join("|");if(walkers.key===key)return;walkers.key=key;walkers.length=0;
-    list.forEach((p,k)=>{const home=[222+((k*37)%60)-30,222+((k*23)%30)-8];walkers.push({p,x:home[0],y:home[1],tx:home[0],ty:home[1],wait:k*5,art:avatarCanvas(p.av||newPet().av,p.wear||[],null,p.fa||[])})});
+    list.forEach((p,k)=>{
+      if(p.mine){const [mx,my]=clampIslePos(myIslePos[0],myIslePos[1]);walkers.push({p,x:mx,y:my,tx:mx,ty:my,face:myIsleFace,moving:false,wait:0,art:avatarCanvas(p.av||newPet().av,p.wear||[],null,p.fa||[])});return}
+      const home=[222+((k*37)%60)-30,222+((k*23)%30)-8];walkers.push({p,x:home[0],y:home[1],tx:home[0],ty:home[1],face:1,wait:k*5,art:avatarCanvas(p.av||newPet().av,p.wear||[],null,p.fa||[])});
+    });
   }
-  function move(d){
-    const spots=[[222,230],...PLOT.filter((_,i)=>builtAt(d,i)).map(([x,y])=>[x+16,y+12])];
-    walkers.forEach((w,k)=>{if(w.wait>0){w.wait--;return}const dx=w.tx-w.x,dy=w.ty-w.y,l=Math.hypot(dx,dy);
-      if(l<1.5){const s=spots[(frame+k*7+Math.floor(Math.random()*spots.length))%spots.length];w.tx=s[0]+Math.random()*30-15;w.ty=s[1]+Math.random()*12-4;w.wait=15+Math.random()*50}
-      else{w.x+=dx/l*1.3;w.y+=dy/l*1.3;w.face=dx<0?-1:1}});
+  function isInputMoving(){return !!(heldDir.x||heldDir.y||keysDown.size||walkDest)}
+  function updateNear(d,meW){
+    if(!meW||!d)return;
+    let best=null,bd=32;
+    PLOT.forEach(([px,py],i)=>{
+      const dd=Math.hypot(px-meW.x,(py+8)-meW.y);
+      if(dd<bd){
+        bd=dd;const r=regionOf(i),open=regionOpen(d,r),done_=builtAt(d,i);
+        best=done_?{k:"b"+i,icon:"house",txt:"查看建築："+BUILDINGS[i].name,fn:()=>pick(i)}
+          :open?{k:"s"+i,icon:"hammer",txt:"查看工地："+BUILDINGS[i].name,fn:()=>pick(i)}
+          :{k:"l"+r,icon:"lock",txt:"查看未開放地區："+REGIONS[r].name,fn:()=>locked(r)};
+      }
+    });
+    walkers.forEach((w,k)=>{
+      if(w.p.mine)return;
+      const dd=Math.hypot(w.x-meW.x,w.y-meW.y);
+      if(dd<22&&dd<bd){bd=dd;best={k:"w"+k,icon:"talk",txt:"和「"+w.p.n+"」聊天",fn:()=>talkNpc(w)}}
+    });
+    const nk=best?best.k:"";
+    nearAct=best;
+    if(nk!==nearKey){
+      nearKey=nk;actBtn.hidden=!best;tip.hidden=!!best;
+      if(best)actBtn.innerHTML="";if(best)actBtn.textContent=ic(best.icon)+" "+best.txt;
+    }
+  }
+  function moveMe(d){
+    const meW=walkers.find(w=>w.p.mine);if(!meW)return false;
+    let kx=heldDir.x,ky=heldDir.y;
+    keysDown.forEach(k=>{const v=keyMap[k];if(v){kx+=v[0];ky+=v[1]}});
+    let arriveFn=null;
+    if(kx||ky){
+      const kl=Math.hypot(kx,ky)||1,[nx,ny]=clampIslePos(meW.x+kx/kl*3.6,meW.y+ky/kl*3.2);
+      meW.moving=Math.hypot(nx-meW.x,ny-meW.y)>.05;meW.x=nx;meW.y=ny;meW.tx=nx;meW.ty=ny;walkDest=null;
+      if(Math.abs(kx)>.05){meW.face=kx<0?-1:1;myIsleFace=meW.face}
+    }else if(walkDest){
+      const dx=meW.tx-meW.x,dy=meW.ty-meW.y,l=Math.hypot(dx,dy),spd=4.4;
+      if(l<=spd){
+        meW.x=meW.tx;meW.y=meW.ty;meW.moving=false;arriveFn=walkDest.onArrive||null;walkDest=null;
+      }else{
+        const [nx,ny]=clampIslePos(meW.x+dx/l*spd,meW.y+dy/l*spd);
+        if(Math.hypot(nx-meW.x,ny-meW.y)<.15){meW.moving=false;walkDest=null}
+        else{meW.x=nx;meW.y=ny;meW.moving=true;if(Math.abs(dx)>.3){meW.face=dx<0?-1:1;myIsleFace=meW.face}}
+      }
+    }else meW.moving=false;
+    myIslePos=[meW.x,meW.y];
+    if(meW.moving){
+      if(!isleTrail.length||Math.hypot(meW.x-isleTrail[isleTrail.length-1][0],meW.y-isleTrail[isleTrail.length-1][1])>3){
+        isleTrail.push([meW.x,meW.y]);if(isleTrail.length>5)isleTrail.shift();
+      }
+      if(mapZoom&&!drag&&view_.clientWidth){
+        const k=c.clientWidth/MAP_W,tx=meW.x*k-view_.clientWidth/2,ty=(meW.y-16)*k-view_.clientHeight/2;
+        view_.scrollLeft+=(tx-view_.scrollLeft)*.28;view_.scrollTop+=(ty-view_.scrollTop)*.28;
+      }
+    }
+    updateNear(d,meW);
+    if(arriveFn)setTimeout(arriveFn,0);
+    return meW.moving;
+  }
+  function moveNpcs(d,fastTick){
+    const spots=[[222,230],...PLOT.filter((_,i)=>builtAt(d,i)).map(([x,y])=>[x+16,y+12])],spd=fastTick?.62:1.3;
+    walkers.forEach((w,k)=>{
+      if(w.p.mine)return;
+      if(w.wait>0){w.wait-=fastTick?.5:1;return}
+      const dx=w.tx-w.x,dy=w.ty-w.y,l=Math.hypot(dx,dy);
+      if(l<1.5){const s=spots[(frame+k*7+Math.floor(Math.random()*spots.length))%spots.length],[tx,ty]=clampIslePos(s[0]+Math.random()*30-15,s[1]+Math.random()*12-4);w.tx=tx;w.ty=ty;w.wait=15+Math.random()*50}
+      else{w.x+=dx/l*spd;w.y+=dy/l*spd;w.face=dx<0?-1:1}
+    });
   }
   function tag(text,x,y,bg,size_){
     g.font="bold "+(size_||17)+"px system-ui,'Microsoft JhengHei',sans-serif";g.textAlign="center";g.textBaseline="middle";
     const w=g.measureText(text).width+10,h=(size_||17)+6,X=x*MR,Y=y*MR;g.fillStyle=INK;g.fillRect(X-w/2-2,Y-h/2-2,w+4,h+4);g.fillStyle=bg||"#fff";g.fillRect(X-w/2,Y-h/2,w,h);g.fillStyle=INK;g.fillText(text,X,Y+1);
   }
   const put=(img,x,y,w,h)=>g.drawImage(img,Math.round((x-w/2)*MR),Math.round((y-h)*MR),w*MR,h*MR);
+  function drawWalkerSprite(w,k){
+    const isMov=w.p.mine?!!w.moving:(w.wait<=0&&!calm());
+    const bob=isMov?((frame+k)%4<2?2:0):0,step_=isMov?((frame+k)%4<2?1:-1):0;
+    E(g,w.x*MR,w.y*MR,13,4,w.p.mine?"#2b3a5555":"#0003");
+    if(w.p.mine){
+      const tr=isleTrail[0]||[w.x-w.face*13,w.y+1],px=Math.hypot(tr[0]-w.x,tr[1]-w.y)<7?w.x-w.face*13:tr[0],py=tr[1];
+      g.drawImage(mini(stageOf(pet.grown),pet.color,wearList(),pet.el),Math.round((px-9)*MR),Math.round((py-17-(isMov&&frame%4<2?1:0))*MR),36,36);
+    }
+    g.save();g.translate(Math.round(w.x*MR),Math.round(w.y*MR));if(w.face<0)g.scale(-1,1);
+    g.drawImage(w.art,0,0,64,64,-24,-59+bob,48,48);
+    g.drawImage(w.art,0,64,32,16,-24,-11-(step_>0?3:0),24,12);
+    g.drawImage(w.art,32,64,32,16,0,-11-(step_<0?3:0),24,12);
+    g.restore();
+  }
   function draw(){
     const d=data();g.drawImage(mapBase(),0,0,MAP_W*MR,MAP_H*MR);if(!d)return;
     /* 海浪、雲影和小船 */
@@ -2814,6 +3136,11 @@ function islandMap(data,pick,locked){
     const bx=(frame*.5)%(MAP_W+60)-30;put(boatArt(),bx,382+(frame%20<10?0:1),26,20);
     const now=new Set(BUILDINGS.map((_,i)=>i).filter(i=>builtAt(d,i)));
     paths(d);
+    if(walkDest){
+      const pr=6+(frame%6);
+      E(g,walkDest.x*MR,walkDest.y*MR,pr+3,Math.max(3,(pr+3)*.45|0),INK);
+      E(g,walkDest.x*MR,walkDest.y*MR,pr,Math.max(2,pr*.45|0),"#ffe45c");
+    }
     if(known)now.forEach(i=>{if(!known.has(i))drop[i]=0});known=now;
     const stock=d.stock||[0,0],layer=[];
     PLOT.forEach(([x,y],i)=>{
@@ -2826,10 +3153,10 @@ function islandMap(data,pick,locked){
         else if(open){R(g,(x-20)*MR,(y-10)*MR,40*MR,10*MR,"#d9a866");put(PROPS.site(),x,y+1,34,36)}
       }});
     });
-    people(d);if(!calm())move(d);
-    walkers.forEach((w,k)=>layer.push({y:w.y,draw:()=>{const bob=w.wait>0?0:(frame+k)%4<2?1:0;E(g,w.x*MR,w.y*MR,13,4,"#0003");
-      g.save();g.translate(Math.round(w.x*MR),Math.round((w.y-bob)*MR));if(w.face<0)g.scale(-1,1);g.drawImage(w.art,-24,-59,48,60);g.restore();
-      if(w.p.mine)g.drawImage(mini(stageOf(pet.grown),pet.color,wearList(),pet.el),Math.round((w.x+8)*MR),Math.round((w.y-17)*MR),36,36)}}));
+    people(d);
+    const fastTick=moveMe(d)||isInputMoving();
+    if(!calm())moveNpcs(d,fastTick);
+    walkers.forEach((w,k)=>layer.push({y:w.y,draw:()=>drawWalkerSprite(w,k)}));
     layer.sort((a,b)=>a.y-b.y).forEach(o=>o.draw());
     ambient(d);glow(d);
     /* 名牌和提示 */
@@ -2841,25 +3168,32 @@ function islandMap(data,pick,locked){
         const by=y-19+(frame%10<5?0:-2);E(g,x*MR,by*MR,19,19,INK);E(g,x*MR,by*MR,16,16,ready?"#ffe45c":"#fff");
         if(ready)g.drawImage(icon_("hammer"),x*MR-15,by*MR-15,30,30);else{R(g,x*MR-9,by*MR-2,18,4,INK);R(g,x*MR-2,by*MR-9,4,18,INK)}}
     });
-    walkers.forEach(w=>{if(w.p.mine)tag(w.p.n,w.x,w.y-35,"#bfe9ff",15)});
-    if(speech&&frame<speech.t)tag(speech.txt,Math.min(MAP_W-70,Math.max(70,speech.w.x)),speech.w.y-52,"#fff7c9",14);
     tag("公民島｜已建 "+now.size+"/20｜居民 "+walkers.length+" 人"+(night()?"｜夜晚":""),112,12,"#fff",14);
     if(winterNow()&&!calm()){g.fillStyle="#fff";for(let i=0;i<70;i++){const x=(i*53+Math.sin((frame+i*7)/14)*6+frame*.2)%MAP_W,y=(i*37+frame*(.5+i%3*.25))%MAP_H;g.fillRect(x*MR,y*MR,3,3)}}
     /* 未開放地區：蓋上雲霧 */
     REGIONS.forEach((R_,r)=>{
       if(regionOpen(d,r))return;
-      g.save();g.globalAlpha=.9;PLOT.forEach(([x,y],i)=>{if(regionOf(i)!==r)return;const s=calm()?0:Math.sin((frame+i*8)/14)*2;g.save();g.scale(MR,MR);puff(g,x+s,y-16,2.1,"#e8f2ff");puff(g,x-s+4,y-24,1.6,"#fff");g.restore()});g.restore();
+      g.save();g.globalAlpha=.88;PLOT.forEach(([x,y],i)=>{if(regionOf(i)!==r)return;const s=calm()?0:Math.sin((frame+i*8)/14)*2;g.save();g.scale(MR,MR);puff(g,x+s,y-16,2.1,"#e8f2ff");puff(g,x-s+4,y-24,1.6,"#fff");g.restore()});g.restore();
       const list=PLOT.filter((_,i)=>regionOf(i)===r),x=list.reduce((s,p)=>s+p[0],0)/4,y=list.reduce((s,p)=>s+p[1],0)/4-18;
       g.drawImage(icon_("lock"),x*MR-18,(y-18)*MR-18,36,36);tag(R_.name,x,y,"#cfd8e8",20);tag("再建 "+(R_.need-builtCount(d))+" 座開放",x,y+15,"#fff",16);
     });
+    /* 玩家名牌與對話置於最上層，走進雲霧區也清楚可見 */
+    walkers.forEach((w,k)=>{
+      if(!w.p.mine)return;
+      const inFog=!regionOpen(d,PLOT.reduce((bi,p,i)=>Math.hypot(p[0]-w.x,p[1]-w.y)<Math.hypot(PLOT[bi][0]-w.x,PLOT[bi][1]-w.y)?i:bi,0)/4|0);
+      if(inFog)drawWalkerSprite(w,k);
+      tag("▼ "+w.p.n,w.x,w.y-36,"#ffe45c",15);
+    });
+    if(speech&&frame<speech.t)tag(speech.txt,Math.min(MAP_W-70,Math.max(70,speech.w.x)),speech.w.y-52,"#fff7c9",14);
   }
   const icon_=n=>sprite("mk-"+n,15,15,q=>PIX[n](q));
   function loop(){
-    if(!box.isConnected)return;
+    if(!box.isConnected){if(isleKeyCleanup){isleKeyCleanup();isleKeyCleanup=null}return}
+    const active=isInputMoving();
     if(!document.hidden){frame++;draw();paintChips();if(view_.clientWidth)mapScroll=[view_.scrollLeft,view_.scrollTop]}
-    setTimeout(loop,calm()?1000:110);
+    setTimeout(loop,active?50:calm()?1000:110);
   }
-  return {box,focus,start(){size();draw();paintChips();const keep=mapScroll;requestAnimationFrame(()=>{if(keep){view_.scrollLeft=keep[0];view_.scrollTop=keep[1]}else focus(0)});setTimeout(loop,110)}};
+  return {box,focus,start(){size();draw();paintChips();const keep=mapScroll;requestAnimationFrame(()=>{if(keep){view_.scrollLeft=keep[0];view_.scrollTop=keep[1]}else focus(0)});setTimeout(loop,80)}};
 }
 const boatArt=()=>sprite("mapboat",26,20,g=>{R(g,12,2,1,12,"#7a4a24");T(g,18,3,5,10,"#fff");T(g,8,6,4,7,"#ff8a8a");R(g,3,13,20,3,"#c98a4b");R(g,5,16,16,2,"#8a5a32")});
 /* ===== 橫向場景引擎：角色走路、爬梯、跳躍、對話、收集（全部圖像自製） ===== */
@@ -4266,8 +4600,18 @@ function topicPage(tid){
   }
   view.replaceChildren(wrap);
 }
+const topicConceptQs=id=>{
+  const b=BASE[id];if(!b||!b.c)return [];
+  const ex=[...(b.mt||[]),...(b.fl||[])].map(x=>withC(conceptQ([x[0],x[1],b.c]),b.c[x[1]]&&b.c[x[1]].t));
+  const defs=b.c.length>=4?b.c.map((c,i)=>{
+    const others=shuffle(b.c.filter((_,j)=>j!==i)).slice(0,3);
+    const o=shuffle([c,...others]);
+    return withC(ABCD("下列哪個概念詞最符合以下解釋？\n「"+c.m+"」",o.map(x=>x.t),o.indexOf(c),c.t+"："+c.m),c.t);
+  }):[];
+  return [...ex,...defs];
+};
 const topicArea=t=>({id:"mc"+t.id,icon:t.icon,name:t.short+"秘境",lv:1,d:t.name,bg:t.th==="港"?["#ffd9e8","#e59ac0"]:t.th==="國"?["#ffe7bd","#d9a55f"]:["#bfe3ff","#8fd88a"],
-  make:()=>shuffle([...topicMC(t.id),...topicQs(t.name)]),terms:()=>t.con.filter(c=>G[c])});
+  make:()=>shuffle([...topicMC(t.id),...topicConceptQs(t.id),...topicQs(t.name)]),terms:()=>t.con.filter(c=>G[c])});
 
 function howPage(){
   const wrap=el("div"),a=el("div","card");
@@ -4329,6 +4673,7 @@ function guided(q){
     const key=steps[d.step],card=el("div","card step-card"),bar=el("progress");bar.max=steps.length;bar.value=d.step+1;bar.setAttribute("aria-label","作答進度");
     card.dataset.step=key;
     card.append(el("p","mute"," 跟住做｜"+topicLabel(q)+"｜"+q.m+"分"),el("div","stepno","第 "+(d.step+1)+" 步，共 "+steps.length+" 步"),bar);
+    if(key!=="done")card.append(fmtCard(examTypeOf(q),null,{open:key==="read",chipRule:false}));
     const qbox=el("div","question");qbox.append(el("strong",null,"題目："),document.createTextNode(q.q));card.append(qbox);
     const back=btn("← 上一步","small",()=>move(-1));back.disabled=!d.step;
     const foot=el("div","row foot");
@@ -4426,7 +4771,7 @@ function mock(q){
     seeModel.append(el("summary",null," 真的唔識寫？展開看「彩色示範答案」（看完必須用自己話寫，照抄最多1星）"),modelView(q));
     mockHelp.append(seeModel);
   }
-  card.append(qbox,sourceBox(q,true),el("p","guide-line"," 自己寫完整答案。分段寫，每段一個要點。"));
+  card.append(fmtCard(examTypeOf(q),null,{open:false,chipRule:false}),qbox,sourceBox(q,true),el("p","guide-line"," 自己寫完整答案。分段寫，每段一個要點。"));
   t.id="mock";t.rows=12;t.maxLength=3500;t.value=d.t||"";t.setAttribute("aria-label","你的答案");t.placeholder="在這裏寫你的答案……";
   const tally_=()=>count.textContent="已寫 "+normT(t.value).length+" 字";
   t.oninput=()=>{d.t=t.value;saveDrafts();tally_();fb.replaceChildren()};tally_();
@@ -5239,7 +5584,7 @@ loot:["戰利品",[["gift","獎勵已經自動放入你的背包。"],["bulb","�
 explore:["「探險」怎樣玩",[["point","按地面或下面「帶我去」按鈕，角色會自己走過去。也可以按箭嘴按鈕或鍵盤。"],["talk","走近人物或東西，按黃色按鈕說話。頭上有「？」的有題目考你。"],["gift","寶物走過去就撿到。小動物的問題答對有獎。每天更新。"],["portal","傳送門可以去下一區。操卷星星越多，開放越多地區。"]]],
 home:["「我的家」怎樣玩",[["point","直接點畫面上的「＋」，就會看到可以放甚麼；按一下便放下，不夠可以即場買。"],["magnify","點已放下的裝飾，可以更換或收起。"],["house","按「屋內」入屋佈置傢俬；藍色「＋」是掛牆位置。屋內可以換牆紙。"],["basket","裝飾越多熱鬧度越高；每天在花園領「收成」。"],["eyes","最下面可以參觀同學的家。"]]],
 req:["「委託」怎樣玩",[["villager","居民每天有 3 個委託。"],["point","按右邊按鈕直接去做。"],["gift","做完回來按「領取」。"]]],
-map:["「公民島」怎樣玩",[["books","答題得到的木材和水晶會自動存入全班倉庫。"],["point","按地圖上的工地，看建成後的好處；材料夠了按「建造」。黃色鎚子代表可以建。網上版有「建築師」時，由建築師或老師按。"],["lock","雲霧下的地區未開放：全班建成越多，開放越多（5 區共 20 座）。"],["magnify","用手指掃動（電腦用滑鼠拖動）看全島；按地區名字可以跳過去，按「看全島」縮小。"]]],
+map:["「公民島」怎樣玩",[["person","點擊島上任何地方，或用下方方向掣／鍵盤方向鍵（WASD），即可控制角色自由走遍公民島！"],["books","答題得到的木材和水晶會自動存入全班倉庫。"],["point","走近或點擊地圖上的工地／建築可查看詳情；材料夠了按「建造」。黃色鎚子代表可以建。網上版有「建築師」時，由建築師或老師按。"],["lock","雲霧下的地區未開放：全班建成越多，開放越多（5 區共 20 座）。"],["magnify","用手指掃動（電腦用滑鼠拖動）看全島；按地區名字可以跳過去，按「看全島」縮小。"]]],
 spirit:["「精靈」怎樣玩",[["egg","先揀火、水、草、雷、星其中一個屬性，再用能量果餵牠。"],["sparkle","成長值夠了便會裂殼、孵化和進化，一共 10 個階段。"],["openbook","「進化圖鑑」可以看每個階段。"],["question","「精靈考考你」答對有資源。"],["swords","精靈越高級，你的攻擊力越高。"]]],
 cpet:["「班寵」怎樣玩",[["heart","班寵是全班共有的寵物。"],["gift","用能量果餵牠，每人每天最多 30 顆。"],["star","全班餵得越多，牠長得越大；每個階段你都可以領一次獎勵。"]]],
 fashion:["「時裝」怎樣玩",[["sparkle","先揀「衣服」（運動風、淑女風、潮流風）或翅膀、頭飾、特效。"],["gift","用金幣買下，按「穿上」就會立即換上。"],["check","時裝只是打扮，不影響能力；可以和裝備一起穿。"]]],
@@ -6058,7 +6403,7 @@ function maybeStartOnboarding(){
 }
 
 async function loadThemeBanks(){
-  const v="20261207b",files=["./theme1_hk.json?v="+v,"./theme2_china.json?v="+v,"./theme3_global.json?v="+v];
+  const v="20261207d",files=["./theme1_hk.json?v="+v,"./theme2_china.json?v="+v,"./theme3_global.json?v="+v];
   const res=await Promise.allSettled(files.map(u=>fetch(u).then(r=>r.ok?r.json():Promise.reject(r.status))));
   const seenNews=new Set(NEWS.map(x=>x.d+"|"+x.h)),seenExam=new Set(EXAM.map(q=>q.id));
   res.forEach(item=>{
@@ -6068,7 +6413,11 @@ async function loadThemeBanks(){
     if(b.base){
       Object.entries(b.base).forEach(([tid,bd])=>{
         BASE[tid]=bd;
-        (bd.c||[]).forEach(c=>{if(!G[c.t])G[c.t]=[c.m,[c.t]]});
+        const tp=topicOf(tid);
+        (bd.c||[]).forEach(c=>{
+          if(!G[c.t])G[c.t]=[c.m,[c.t]];
+          if(tp&&!tp.con.includes(c.t))tp.con.push(c.t);
+        });
       });
     }
     if(b.tmc)Object.entries(b.tmc).forEach(([tid,arr])=>{TMC[tid]=arr});
