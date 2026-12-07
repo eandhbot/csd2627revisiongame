@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>公民科闖關</title>
 <style>
 :root{color-scheme:light;--sky:#cfeaff;--card:#fff;--ink:#1f3558;--mute:#4a6588;--line:#2f5784;--blue:#4aa8f0;--soft:#e3f3ff;--yellow:#ffd54f;--cream:#fff7da;--ok:#1d7a39;--okbg:#dcf6d3;--no:#b8431f;--nobg:#ffe3d8}
@@ -584,7 +587,7 @@ let pet,owner=saved.owner||"";
 function save(){try{localStorage.setItem(KEY,JSON.stringify({done,draft,pet,owner}))}catch(e){}queueSync();hud()}
 const view=document.getElementById("view"),nav=document.getElementById("nav");
 let level=0;
-function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n}
+function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text instanceof Node)n.append(text);else if(text!=null)n.textContent=text;return n}
 function btn(text,cls,fn){const b=el("button",cls,text);b.type="button";b.onclick=fn;return b}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const MENU=[["\n今日",9],["\n打基礎",14],["\n操卷",13],["\n冒險",10],["\n小島",8],["\n我的",11]];
@@ -727,8 +730,30 @@ function mark(w,a,peeked){
   });
 }
 function dataTable(rows){const tb=el("table");rows.forEach((r,i)=>{const tr=el("tr");r.forEach(c=>tr.append(el(i?"td":"th",null,c)));tb.append(tr)});return tb}
+function obModelChunks(str){
+  const s=String(str||"").trim();if(!s)return [];
+  const parts=s.match(/[^，、；]+[，、；]?/g)||[s],out=[];
+  parts.forEach(p=>{
+    if(p.length<=10)out.push(p);
+    else{
+      const mid=Math.ceil(p.length/2);
+      out.push(p.slice(0,mid),p.slice(mid));
+    }
+  });
+  return out;
+}
 function form(box,w,typeName,onPass){
-  const out=el("div");let peeked=false;
+  const out=el("div"),isOb3=obActive()===3;let peeked=false;
+  if(isOb3){
+    const howBox=el("div","fb");howBox.style.background="#fff3c4";howBox.style.border="2px solid #d98200";howBox.style.marginTop="0";
+    howBox.append(
+      el("strong",null,"✨ 免打字寫作怎樣玩？（只需 3 個小動作）"),
+      el("div",null,"1️⃣ 不用自己打字！按「第 1 格」發光框裏的詞語按鈕，句子會自動跳入空格。"),
+      el("div",null,"2️⃣ 再按「第 2 格」發光框裏的詞語按鈕，完成因果說明。"),
+      el("div",null,"3️⃣ 最後按最底的黃色大按鈕，即領 180 金幣解鎖全部功能！")
+    );
+    box.append(howBox);
+  }
   const qbox=el("div","question");qbox.append(el("strong",null,"問題："),document.createTextNode(w.q));
   box.append(qbox);
   if(w.rows||w.src){
@@ -737,34 +762,72 @@ function form(box,w,typeName,onPass){
     if(w.src){const src=el("p",w.rows?"mute":"frame",w.src);src.style.whiteSpace="pre-line";box.append(src)}
   }
   let demoEl=null;
-  if((w.model&&w.model.length)||w.ref){
+  if(!isOb3&&((w.model&&w.model.length)||w.ref)){
     demoEl=el("details","src");demoEl.ontoggle=()=>{if(demoEl.open)peeked=true};
     demoEl.append(el("summary",null,ic("openbook")+" 唔知點落筆？看「彩色分步示範答案」"),
       el("p","mute","每種顏色代表一個步驟，看完用自己的字眼寫，不要整句照抄："),
       baseModelView(w));
   }
   const d=draft[w.id]||(draft[w.id]=w.boxes.map(()=>""));
+  const chipRows=[],statusEls=[];
+  let checkBtn=null;
+  function syncOb3(){
+    if(!isOb3)return;
+    let targetIdx=-1;
+    areas.forEach((ta,idx)=>{
+      const ok=normT(ta.value).length>=5;
+      if(!ok&&targetIdx===-1)targetIdx=idx;
+    });
+    areas.forEach((ta,idx)=>{
+      const ok=normT(ta.value).length>=5;
+      if(chipRows[idx])chipRows[idx].classList.toggle("ob-glow",idx===targetIdx);
+      if(statusEls[idx]){
+        statusEls[idx].className=ok?"fb good":"mute";
+        statusEls[idx].style.margin=ok?"6px 0 0":"0";
+        statusEls[idx].style.padding=ok?"6px 10px":"0";
+        statusEls[idx].textContent=ok
+          ?(idx<areas.length-1?" 第 "+(idx+1)+" 格砌好了！接著按下面第 "+(idx+2)+" 格的發光按鈕 👇":" 兩格都砌好了！現在按最底發光的黃色大按鈕完成教學 👇")
+          :(idx===targetIdx?"👆 第 "+(idx+1)+" 步：不用打字，順序按下面發光的詞語按鈕，把句子填入空格：":"（先完成上面第 "+(idx)+" 格，再按這裏的按鈕）");
+      }
+    });
+    if(checkBtn)checkBtn.classList.toggle("ob-glow",targetIdx===-1);
+  }
   const areas=w.boxes.map(([name,hint,groups],i)=>{
     const qa=el("div","qa-row"),main=el("div","qa-main"),side=el("div","qa-side");
     const l=el("label","step",name),t=el("textarea");
-    l.style.background=stepBgOf(name,i);t.id="a"+i;l.htmlFor=t.id;t.placeholder=hint;t.value=d[i]||"";
-    t.oninput=()=>{d[i]=t.value;save();out.replaceChildren()};
+    l.style.background=stepBgOf(name,i);t.id="a"+i;l.htmlFor=t.id;
+    t.placeholder=isOb3?"不用自己打字，按旁邊／下面的詞語按鈕就會自動填進來……":hint;
+    t.value=isOb3?"":(d[i]||"");
+    if(isOb3)d[i]="";
+    t.oninput=()=>{d[i]=t.value;save();out.replaceChildren();syncOb3()};
     main.append(l,t);
-    side.append(el("div","mute","💡 提示："+hint));
-    const chips=boxChipsFor(name,hint,groups);
+    if(!isOb3)side.append(el("div","mute","💡 提示："+hint));
+    const chips=isOb3&&w.model&&w.model[i]?obModelChunks(w.model[i]):boxChipsFor(name,hint,groups);
     if(chips.length){
-      const row=el("div","chips"+(obActive()===3&&i===0?" ob-glow":""));
-      chips.forEach(c=>row.append(btn(c,"chip",()=>insert(t,c))));
-      side.append(el("div","mute","按一下加入詞語："),row);
+      const stEl=el("div","mute",isOb3?"":"按一下加入詞語：");
+      const row=el("div","chips");
+      chips.forEach((c,ck)=>{
+        const b=btn(isOb3?(ck+1)+". "+c:c,"chip",()=>{
+          insert(t,c,isOb3);
+          if(isOb3){b.classList.add("ok");b.disabled=true;b.textContent="✓ "+c;syncOb3()}
+        });
+        row.append(b);
+      });
+      chipRows[i]=row;statusEls[i]=stEl;
+      side.append(stEl,row);
     }
     if(i===0&&demoEl)side.append(demoEl);
     qa.append(main,side);box.append(qa);return t;
   });
-  box.append(btn("格式提示（第一層）","opt primary"+(obActive()===3?" ob-glow":""),()=>{
+  checkBtn=btn(isOb3?"🎉 檢查答案並完成新手教學（領 180 金幣＋10 能量果）":"🔍 檢查答案（第一層格式提示）","opt primary",()=>{
     const a=areas.map(x=>x.value.trim()),res=mark(w,a,peeked),score=res.filter(r=>r[0]).length,total=res.length;
     if(obActive()===3){
-      const chars=a.reduce((s,x)=>s+normT(x).length,0);
-      if(chars<8){toast("先點選上面 2 至 3 個詞語按鈕試試看！");return}
+      const emptyIdx=areas.findIndex(ta=>normT(ta.value).length<5);
+      if(emptyIdx>=0){
+        toast("請先按「第 "+(emptyIdx+1)+" 格」發光框裏的詞語按鈕，把句子填入空格！");
+        if(chipRows[emptyIdx])chipRows[emptyIdx].scrollIntoView({behavior:"smooth",block:"center"});
+        return;
+      }
       pet.got["ob:done"]=1;delete pet.got["ob:step"];gain({gold:180,fruit:10,xp:30});save();burst(true);chrome();obCelebrate();
     }
     if(a.some(Boolean))logWriteMiss(res.map((r,i)=>[r[0],r[1],w.boxes[i][0]]));
@@ -791,17 +854,23 @@ function form(box,w,typeName,onPass){
       const cb=btn("複製答案交給老師","opt",async()=>{try{await navigator.clipboard.writeText(report);cb.textContent="已複製，可貼到功課平台"}catch(e){copyBox.focus();copyBox.select();cb.textContent="請長按或按 Ctrl+C 複製上面文字"}});
       out.append(copyBox,cb);
     }
-  }),out);
+  });
+  box.append(checkBtn,out);
+  syncOb3();
 }
 let ti=0,qi=0;
 function write(){
   (function draw(){
-    const types=TYPES.map(x=>({name:x.name,how:x.how,qs:x.qs.filter(q=>q.t===baseId())})).filter(x=>x.qs.length);if(!types[ti])ti=0;
+    const types=TYPES.map(x=>({name:x.name,how:x.how,qs:x.qs.filter(q=>q.t===baseId())})).filter(x=>x.qs.length);
+    if(obActive()===3){const si=types.findIndex(x=>x.name==="指出／說明題");if(si>=0){ti=si;qi=0}}
+    if(!types[ti])ti=0;
     const type=types[ti];if(!type.qs[qi])qi=0;const w=type.qs[qi],box=el("div","card"),pick=el("div","row");
-    const tab=(row,label,on,fn)=>{const b=btn(label,on?"primary":"",fn);b.setAttribute("aria-pressed",on);row.append(b)};
-    types.forEach((x,k)=>tab(pick,x.name,k===ti,()=>{ti=k;qi=0;draw()}));
-    box.append(el("p","mute","先選題型"),pick,el("p","frame","作答方法："+type.how));
-    if(type.qs.length>1){const r=el("div","row");type.qs.forEach((x,k)=>tab(r,x.tab||("題目 "+(k+1)),k===qi,()=>{qi=k;draw()}));box.append(r)}
+    if(obActive()!==3){
+      const tab=(row,label,on,fn)=>{const b=btn(label,on?"primary":"",fn);b.setAttribute("aria-pressed",on);row.append(b)};
+      types.forEach((x,k)=>tab(pick,x.name,k===ti,()=>{ti=k;qi=0;draw()}));
+      box.append(el("p","mute","先選題型"),pick,el("p","frame","作答方法："+type.how));
+      if(type.qs.length>1){const r=el("div","row");type.qs.forEach((x,k)=>tab(r,x.tab||("題目 "+(k+1)),k===qi,()=>{qi=k;draw()}));box.append(r)}
+    }
     form(box,w,type.name,()=>{finish(5,true);reward(30,"w:"+w.id,true)});
     view.replaceChildren(box);
   })();
@@ -945,11 +1014,32 @@ function news(){
       box.append(btn("做自動題目（得能量果）","opt primary",()=>{newsPractice(x);scrollTo(0,0)}));
       if(x.q)box.append(el("p",null,"想一想："+x.q));
       if(x.a)box.append(btn("看建議答案（彩色重點）","opt",()=>{
-        const cols=["#ffc2d4","#ffe27a","#b8ecaa","#d6c8ff"],wrapA=el("div","model");
-        const parts=String(x.a).split(/(?=(?:好處|限制|作用|挑戰|機遇|原因|意義|貢獻)[:：])|[；。\n]+/).map(s=>s.trim()).filter(Boolean);
-        const tags=[["重點","#ffc2d4"],["解釋","#b8ecaa"]];
-        if(parts.length>1){const lg=el("div","legend");tags.forEach(([n,bg])=>{const s=el("span","part",n);s.style.background=bg;lg.append(s)});wrapA.append(lg)}
-        parts.forEach((pt,k)=>{const r=el("div","frame");r.style.margin="4px 0";r.style.background=cols[k%cols.length];r.textContent=pt;wrapA.append(r)});
+        const wrapA=el("div","model");
+        const raw=String(x.a).split(/(?=(?:好處|限制|作用|挑戰|機遇|原因|意義|貢獻)[:：])|[；。\n]+/).map(s=>s.trim()).filter(Boolean);
+        const pal=[["重點","#ffc2d4"],["解釋","#b8ecaa"],["引申","#d6c8ff"],["補充","#ffe27a"]];
+        const items=raw.map((pt,k)=>{
+          const m=pt.match(/^(好處|限制|作用|挑戰|機遇|原因|意義|貢獻)[:：]\s*(.*)$/);
+          if(m){
+            const lbl=m[1],bg=/限制|挑戰/.test(lbl)?"#ffe27a":k===0?"#ffc2d4":"#b8ecaa";
+            return [lbl,bg,m[2]];
+          }
+          const [lbl,bg]=pal[Math.min(k,pal.length-1)];
+          return [lbl,bg,pt];
+        });
+        if(items.length>1){
+          const lg=el("div","legend"),seen=new Set();
+          items.forEach(([lbl,bg])=>{
+            if(seen.has(lbl))return;seen.add(lbl);
+            const s=el("span","part",lbl);s.style.background=bg;lg.append(s);
+          });
+          wrapA.append(lg);
+        }
+        items.forEach(([lbl,bg,txt])=>{
+          const r=el("div","frame");r.style.margin="10px 3px";r.style.background=bg;
+          if(items.length>1)r.append(el("strong",null,"【"+lbl+"】"),document.createTextNode(txt));
+          else r.textContent=txt;
+          wrapA.append(r);
+        });
         ans.replaceChildren(wrapA);
       }),ans);
       x.src.forEach(([n,u])=>{if(!/^https?:\/\//.test(u))return;const p=el("p","mute"),a=el("a",null,"原文："+n);a.href=u;a.target="_blank";a.rel="noopener";a.style.color="inherit";p.append(a);box.append(p)});
@@ -4202,7 +4292,7 @@ function sentences(q){
   if(q.rows)q.rows.slice(1).forEach(r=>out.push([q.rowSrc||q.src[0][0],r[0]+"是 "+r[1]+(r[2]?"，"+r[2]:"")+"。"]));
   return out;
 }
-function insert(t,text){const a=t.selectionStart==null?t.value.length:t.selectionStart,b=t.selectionEnd==null?a:t.selectionEnd;t.value=t.value.slice(0,a)+text+t.value.slice(b);t.focus();t.selectionStart=t.selectionEnd=a+text.length;t.oninput()}
+function insert(t,text,noFocus){const a=noFocus||t.selectionStart==null?t.value.length:t.selectionStart,b=noFocus||t.selectionEnd==null?a:t.selectionEnd;t.value=t.value.slice(0,a)+text+t.value.slice(b);if(!noFocus)t.focus();try{t.selectionStart=t.selectionEnd=a+text.length}catch(e){}t.oninput()}
 function stepInfo(q,key){
   const part=partOf(key),i=part===key?0:+key[1];
   if(part==="i")return q.verb==="你是否同意"?["表明立場","寫清楚你「同意」、「部分同意」還是「不同意」，再用一句說原因。",["我同意","我部分同意","我不同意","，因為"]]
@@ -5376,7 +5466,7 @@ function baseModelView(w){
   box.append(el("div","mute","彩色連貫段落（每種顏色對應下面一個步驟）："),leg,para,el("div","mute","逐格拆開看："));
   w.boxes.forEach(([name],i)=>{
     if(!w.model[i])return;
-    const row=el("div","frame");row.style.margin="6px 0";row.style.background=stepBgOf(name,i);
+    const row=el("div","frame");row.style.margin="10px 3px";row.style.background=stepBgOf(name,i);
     row.append(el("strong",null,name+"："),document.createTextNode(w.model[i]));
     box.append(row);
   });
@@ -5921,7 +6011,7 @@ function obRender(st){
     "",
     "👇 步驟 1/3：由左至右依序揀「1.職業 → 2.膚色 → 3.頭髮 → 4.五官」，揀完五官後按發光的「完成」開始冒險！",
     "👇 步驟 2/3：試著答對 1 題「配例子」，馬上賺資源！",
-    "👇 步驟 3/3：點選下方發光的「詞語按鈕」組成句子，再按「格式提示（第一層）」即可解鎖全部功能！"
+    "👇 步驟 3/3（免打字寫作）：不用自己打字！跟著下方發光框，順序按「1、2、3 詞語按鈕」把句子自動砌入兩格，最後按底部黃色大按鈕即可過關！"
   ];
   b.replaceChildren(pills,el("div","ob-msg",tips[st]||""));
 }
@@ -5954,7 +6044,7 @@ function maybeStartOnboarding(){
 }
 
 async function loadThemeBanks(){
-  const files=["./theme1_hk.json","./theme2_china.json","./theme3_global.json"];
+  const v="20261207b",files=["./theme1_hk.json?v="+v,"./theme2_china.json?v="+v,"./theme3_global.json?v="+v];
   const res=await Promise.allSettled(files.map(u=>fetch(u).then(r=>r.ok?r.json():Promise.reject(r.status))));
   const seenNews=new Set(NEWS.map(x=>x.d+"|"+x.h)),seenExam=new Set(EXAM.map(q=>q.id));
   res.forEach(item=>{
