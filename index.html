@@ -416,6 +416,8 @@ button.look canvas,.look canvas{width:64px;max-width:none}
 <script>
 /* 若放在 GitHub Pages：把下面引號換成你的 Google Apps Script /exec 網址，例如 "https://script.google.com/macros/s/xxx/exec" */
 const API_URL="https://script.google.com/macros/s/AKfycbybBRIYOpiSl_kKY_QsJkSGMUMjdxhchS-Yr2hiV1cHbGLSbasNp8MhaY4w21iHCbGA/exec";
+try{if("scrollRestoration" in history)history.scrollRestoration="manual"}catch(e){}
+scrollTo(0,0);addEventListener("pageshow",()=>scrollTo(0,0));
 /* ===== 老師修改內容只需改這一部分 ===== */
 const CONCEPTS=[
 {t:"經濟全球化",m:"各地的經濟活動跨越國界，貨物、服務、資金、人才和資訊的流動越來越頻繁。",e:["香港人在亞馬遜網站網購外國貨品。","香港手機配件品牌 CASETiFY（沒有中文名稱）把生意拓展到多個國家和地區。"],f:"在經濟全球化下，＿＿的貨物／資金／人才流動更頻繁，因此……"},
@@ -608,7 +610,7 @@ function chrome(){
   obRender(ob);
 }
 function finish(i,once){const t=baseId();if(!baseDone(t,i)){pet.fd[t]=(pet.fd[t]||0)|1<<i;if(t==="t31"&&!done.includes(i))done.push(i);save();reward(20,"lv"+i+(t==="t31"?"":":"+t))}else if(!once)reward(3);chrome()}
-function go(i){stopTimer();stopPoll();closeModal();rollDay();examBusy=false;curHelp=null;level=i;chrome();view.replaceChildren();[learn,()=>quiz(base().mt,1,"這個例子最能說明哪個概念？"),()=>quiz(base().fl,2,"哪個概念詞最適合填入空格？"),lesson,build,write,news,arena,islandPage,tasksPage,adventurePage,mePage,teacherPage,examPage,basePage,fix,stakePage,sourcePage,dilemmaPage][i]();}
+function go(i){stopTimer();stopPoll();closeModal();rollDay();examBusy=false;curHelp=null;level=i;chrome();view.replaceChildren();[learn,()=>quiz(base().mt,1,"這個例子最能說明哪個概念？"),()=>quiz(base().fl,2,"哪個概念詞最適合填入空格？"),lesson,build,write,news,arena,islandPage,tasksPage,adventurePage,mePage,teacherPage,examPage,basePage,fix,stakePage,sourcePage,dilemmaPage][i]();if(!navBusy)scrollTo(0,0)}
 function next(){const k=STUDY.indexOf(level),b=btn("下一關 →","opt primary",()=>{go(k>=0&&k<STUDY.length-1?STUDY[k+1]:level+1);scrollTo(0,0)});return b}
 function learn(){
   let i=0,shown=false;
@@ -4970,7 +4972,7 @@ async function logout(){
   try{sessionStorage.removeItem("cs-me");localStorage.removeItem("cs-built")}catch(e){}closeModal();acct();go(9);toast(el("span",null,"已登出"));
 }
 function login(after){
-  stopTimer();stopPoll();nav.classList.add("no-stick");
+  stopTimer();stopPoll();nav.classList.add("no-stick");scrollTo(0,0);
   const field=(id,label,type,max)=>{const l=el("label",null,label),i=el("input");i.id=id;l.htmlFor=id;i.type=type;i.maxLength=max;return [l,i]};
   const [ln,n]=field("ln","暱稱（例如班別加代號，不要用全名）","text",12),[lp,p]=field("lp","4位數字密碼（自己記住）","password",4),[lc,c]=field("lc","班級通行碼（老師提供；老師請填老師通行碼）","text",20),msg=el("div");
   p.inputMode="numeric";
@@ -5996,6 +5998,7 @@ async function loadThemeBanks(){
   go(9);loadNews();
   if(ONLINE&&!me){nav.classList.add("no-stick");login(()=>{if(!maybeStartOnboarding()){firstTour();go(9)}})}
   else{if(!ONLINE||me)maybeStartOnboarding();if(!obActive())firstTour()}
+  scrollTo(0,0);requestAnimationFrame(()=>scrollTo(0,0));
 })();
 </script>
 </body>
