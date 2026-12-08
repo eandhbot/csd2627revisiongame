@@ -440,6 +440,16 @@ mark.hl{background:#fef08a;color:var(--ink);padding:1px 3px;font-weight:800;bord
 .ob-fill-sent{background:#fff;border:3px solid var(--line);padding:14px;margin:10px 3px;font-size:1.12rem;line-height:1.9;font-weight:700}
 .ob-blank{display:inline-block;padding:2px 10px;margin:0 3px;border:2px dashed #d97706;background:#fff8db;color:#9a3412;border-radius:4px}
 .ob-blank.filled{border-style:solid;border-color:var(--line);color:var(--ink)}
+/* 分辨概念分段卡：避免一大段擠在一起，逐個概念獨立成段、靠左對齊方便閱讀 */
+#modal .card:has(.pair-modal){max-width:460px;text-align:left}
+#modal .pair-modal>h2{text-align:center}
+.diff-box{background:var(--cream);padding:10px 12px;margin:10px 3px;text-align:left;border-left:5px solid #e09f3e;box-shadow:0 -3px 0 var(--line),0 3px 0 var(--line),-3px 0 0 var(--line),3px 0 0 var(--line)}
+.diff-head{font-weight:800;color:#7c4a03;margin:0 0 6px;font-size:.98rem}
+.diff-seg{background:#fff;border:2px solid #dec896;padding:8px 11px;margin:7px 0;font-size:1rem;line-height:1.65;text-align:left}
+.diff-seg:last-child{margin-bottom:0}
+.diff-seg strong{color:#164e87}
+.diff-seg.tip{background:#fff3bf;border-color:#d97706;color:#4a2500}
+.diff-seg.tip strong{color:#9a3412}
 </style>
 </head>
 <body>
@@ -581,39 +591,39 @@ const NEWS=[];
 /* ===== 容易混淆的概念：[概念甲, 概念乙, 兩者的分別] =====
    認詞時會顯示「對比卡」；配例子／填句子時，會優先把對手概念放進選項，考學生能否分辨。 */
 const PAIRS=[
-["經濟全球化","互相依存","經濟全球化講「流動」：貨物、資金、人才和資訊跨境往來越來越頻繁。互相依存講「牽連」：因為大家連在一起，一地出現變化，其他地方也受影響。看到「甲地出事 → 乙地受影響」，重點是互相依存。"],
-["經濟全球化","金融市場融合","金融市場融合只講「資金和金融市場」互相連接，例如跨境買賣股票和基金；經濟全球化範圍更大，包括貨物、服務、人才和資訊的流動。"],
-["國際分工","跨國企業","跨國企業是「誰」：在多個國家或地區經營業務的公司。國際分工是「怎樣生產」：生產工序拆開，由不同地方按優勢負責。講工序分佈多地，揀國際分工；講公司在多地開業，揀跨國企業。"],
-["一國兩制","基本法","「一國兩制」是方針：國家主體實行社會主義制度，港澳保持原有的資本主義制度。《基本法》是法律條文：把這方針寫進全國性法律，訂明香港制度和居民權利義務。"],
-["憲制關係","基本法","憲制關係講國家與香港特區的地位和權力來源（單一制下《憲法》與《基本法》共同構成憲制基礎，主權治權在國家）；《基本法》則是訂明特區各項制度的全國性法律條文。"],
-["中央全面管治權","高度自治權","中央全面管治權是源頭，既包括中央直接行使的權力（外交、防務、任命主要官員、人大釋法），也包括授權香港高度自治；高度自治權是香港獲授權自行行使的行政管理權、立法權、獨立司法權和終審權。"],
-["《香港國安法》","《維護國家安全條例》","《香港國安法》由全國人大常委會制定並列入《基本法》附件三在港公布實施，針對分裂國家等四類罪行；《維護國家安全條例》是香港履行《基本法》第23條憲制責任自行制定的本地法律，兩者兼容互補。"],
-["行政主導","司法獨立","行政主導指以行政長官為首的特區政府在制定政策和法案議程上居主導地位，並與立法會互相配合和制衡；司法獨立指法院審判案件不受行政、立法或任何干涉。"],
-["法治","無罪推定","法治是整體原則（人人守法、法律面前人人平等、公權力受法律制約）；無罪推定是公平審訊下的具體刑事司法原則（被告在法庭定罪前均假定清白無罪）。"],
-["基本權利與義務","政治參與","基本權利與義務涵蓋《基本法》保障的各類權利（如人身自由、私有財產權、言論及信仰自由）和守法義務；政治參與專指市民透過投票、參選、諮詢等合法途徑參與公共事務。"],
-["國民身份認同","歸屬感","歸屬感可以對任何群體（班級、學校、社區），重點是「覺得自己是一分子」。國民身份認同專指對國家：認識自己是中國公民，並對國家有認同感和責任感。"],
-["國民身份認同","公民身份","公民身份是法律地位（是否公民、享有甚麼法定權利與義務）；國民身份認同是內心態度（是否認同自己屬於國家、關心國家）。"],
-["人民代表大會制度","政治協商制度","人民代表大會制度是根本政治制度，全國人大是最高國家權力機關（擁有立法、決定和監督權）；政治協商制度是基本政治制度，政協是匯聚各黨派與各界政治協商、民主監督、參政議政的機構，並非國家權力機關。"],
-["多元文化","兼收並蓄","多元文化描述「並存狀態」：不同文化在同一社會並存、互相尊重。兼收並蓄描述「吸收融合」：吸收外來文化再改良成新特色，例如茶餐廳的港式奶茶。"],
-["文化傳承","非物質文化遺產","非物質文化遺產是「項目本身」（代代相傳的技藝、節慶習俗）；文化傳承是「傳下去的行動」（教導下一代、保存和推廣）。"],
-["非物質文化遺產","物質文化遺產","非物質文化遺產是無形的傳統技藝與習俗（如粵劇、太平清醮、涼茶）；物質文化遺產是有形的歷史建築與考古文物（如李鄭屋漢墓、聚星樓、騎樓）。"],
-["文化傳承","文化創新","文化傳承重在把原有傳統技藝與價值觀保存並教給下一代；文化創新則是在保留傳統精髓的同時加入現代科技、新媒介或新設計（如VR古畫展、國潮服飾）。"],
-["綜合國力","民生","綜合國力看國家整體實力（經濟、科技、國防、文化總和）；民生看居民日常生活（收入、教育、醫療、住屋）。討論市民生活質素改善時，重點是民生。"],
-["硬實力","軟實力","硬實力是有形、可量化的物質力量（經濟GDP、資源、科技專利、國防軍事）；軟實力是無形、難以量化的感召力（文化魅力、教育水平、外交信譽）。"],
-["高質量發展","科技創新","科技創新是研發並應用新技術；高質量發展是整體發展方向，除創新外亦兼顧協調、綠色、開放和共享，不只追求增長速度。"],
-["融入國家發展大局","粵港澳大灣區","粵港澳大灣區是具體區域合作平台（港澳＋廣東九市）；融入國家發展大局是香港整體發展方向（配合國家規劃、貢獻國家同時發展自己）。參與大灣區是融入的途徑之一。"],
-["更緊密經貿關係安排","粵港澳大灣區","更緊密經貿關係安排（CEPA）是內地與香港之間的自由貿易協議（港貨零關稅、放寬服務貿易准入）；粵港澳大灣區則是港澳與珠三角九市的區域城市群發展規劃。"],
-["國際合作","國際影響力","國際合作是各國「共同商討和行動」；國際影響力是一國「主張受重視、有話語權」。"],
-["負責任大國","人道救援","人道救援是災難時的具體搜救與物資援助；負責任大國是主動承擔國際責任的角色形象（包括救援、減排、維和等）。"],
-["人道救援","對外發展援助","人道救援針對突發天災或危機（緊急派搜救隊、送帳篷藥品救急）；對外發展援助則是長遠協助發展中國家建鐵路醫院及培訓技術人才，提升其自力更生能力。"],
-["人工智能","大數據","大數據是「龐大資料」本身，透過分析找出規律；人工智能是讓電腦具備辨認、理解、生成等能力。題目重點若是「分析大量紀錄找出喜好」，屬大數據。"],
-["雲端儲存","大數據","雲端儲存是透過互聯網將文件存放在遠端伺服器以便跨裝置存取；大數據則是收集並挖掘海量資料以找出預測規律。"],
-["資訊素養","虛假資訊","虛假資訊是「不實或誤導內容」這個問題；資訊素養是市民「查證來源、判斷真偽、負責任分享」的能力。"],
-["回音室效應","數碼鴻溝","回音室效應指社交平台演算法只推送同類觀點，令用戶困在同溫層而強化偏見；數碼鴻溝則指長者或弱勢社群因缺乏器材或技能而難以使用數碼服務的差距。"],
-["可持續發展","減廢回收","減廢回收是源頭減廢和循環再用的具體行動；可持續發展是整體原則（兼顧經濟、社會、環境，不損害後代需要）。"],
-["可持續發展","可再生能源","可再生能源（風能、太陽能）是能源種類；可持續發展是兼顧經濟、社會、環境的發展原則。"],
-["公共衞生","個人責任","公共衞生從社會整體出發（政府監測、控煙、防疫以保障全民健康）；個人責任指市民自己做好本分（戴口罩、清積水）。"],
-["傳染病","非傳染病","傳染病由病毒或細菌等病原體引起並可人傳人或經媒介傳播（如流感、登革熱）；非傳染病（生活模式病）不具傳染性，主要與高油鹽糖飲食、缺乏運動、吸煙酗酒等習慣相關（如糖尿病、心臟病）。"]
+["經濟全球化","互相依存","經濟全球化（講「流動」）：貨物、資金、人才和資訊跨境往來越來越頻繁。\n互相依存（講「牽連」）：各地緊密相連，一地出現變化，其他地方也受影響。\n一眼分辨：看到「甲地出事 → 乙地受影響」，重點揀「互相依存」。"],
+["經濟全球化","金融市場融合","金融市場融合（只講金融）：專指資金與金融市場互聯互通，例如跨境買賣股票和基金。\n經濟全球化（範圍更大）：除資金外，還包括貨物、服務、人才和資訊的跨境流動。"],
+["國際分工","跨國企業","跨國企業（講「誰」）：在多個國家或地區經營業務的公司。\n國際分工（講「怎樣生產」）：把生產工序拆開，由不同地方按各自優勢負責。\n一眼分辨：講工序分佈多地 → 揀「國際分工」；講公司在多地開業 → 揀「跨國企業」。"],
+["一國兩制","基本法","「一國兩制」（基本方針）：國家主體實行社會主義制度，港澳保持原有的資本主義制度。\n《基本法》（法律條文）：把這方針寫進全國性法律，訂明香港制度和居民權利義務。"],
+["憲制關係","基本法","憲制關係（地位與權力來源）：單一制下《憲法》與《基本法》共同構成憲制基礎，主權與治權在國家。\n《基本法》（具體法律條文）：全國人大制定的全國性法律，具體訂明特區各項制度。"],
+["中央全面管治權","高度自治權","中央全面管治權（權力源頭）：包括中央直接行使外交、防務、任命主要官員等，亦包括授權香港自治。\n高度自治權（獲授權力）：香港獲中央授權自行行使行政管理權、立法權、獨立司法權和終審權。"],
+["《香港國安法》","《維護國家安全條例》","《香港國安法》（全國性法律）：由全國人大常委會制定並列入《基本法》附件三在港公布實施，針對分裂國家等四類罪行。\n《維護國家安全條例》（本地立法）：香港履行《基本法》第23條憲制責任自行制定的法律，兩者兼容互補。"],
+["行政主導","司法獨立","行政主導（政策與議程）：以行政長官為首的特區政府主導政策和法案，與立法會互相配合及制衡。\n司法獨立（法庭審判）：法院只按法律與證據審判案件，不受行政、立法或任何干涉。"],
+["法治","無罪推定","法治（整體原則）：人人守法、法律面前人人平等、政府公權力受法律制約。\n無罪推定（刑事審訊原則）：被告在法庭正式定罪前，法律上均假定清白無罪。"],
+["基本權利與義務","政治參與","基本權利與義務（範圍較廣）：涵蓋《基本法》保障的人身自由、言論及信仰自由等權利，以及守法義務。\n政治參與（專指公共事務）：市民透過投票、參選、出席諮詢會等合法途徑參與公共事務。"],
+["國民身份認同","歸屬感","歸屬感（任何群體）：可針對班級、學校或社區，重點是「覺得自己是一分子」。\n國民身份認同（專指國家）：認識自己是中國公民，並對國家有認同感、自豪感和責任感。"],
+["國民身份認同","公民身份","公民身份（法律地位）：客觀上是否公民、享有甚麼法定權利與義務。\n國民身份認同（內心態度）：心理上是否認同自己屬於國家、關心國家發展。"],
+["人民代表大會制度","政治協商制度","人民代表大會制度（權力機關）：根本政治制度，全國人大是最高國家權力機關，擁有立法、決定和監督權。\n政治協商制度（協商機構）：基本政治制度，政協匯聚各黨派與各界政治協商、參政議政，並非國家權力機關。"],
+["多元文化","兼收並蓄","多元文化（並存狀態）：不同文化在同一社會並存、互相尊重。\n兼收並蓄（吸收融合）：吸收外來文化再改良成新特色，例如茶餐廳的港式奶茶。"],
+["文化傳承","非物質文化遺產","非物質文化遺產（項目本身）：代代相傳的傳統技藝、節慶或習俗。\n文化傳承（傳下去的行動）：透過教導下一代、保存和推廣，讓傳統延續下去。"],
+["非物質文化遺產","物質文化遺產","非物質文化遺產（無形技藝習俗）：傳統技藝與節慶習俗（如粵劇、太平清醮、涼茶）。\n物質文化遺產（有形建築文物）：實體歷史建築與考古文物（如李鄭屋漢墓、聚星樓、騎樓）。"],
+["文化傳承","文化創新","文化傳承（保存原有傳統）：把原有傳統技藝與價值觀保存並教給下一代。\n文化創新（加入現代元素）：保留傳統精髓之餘，結合現代科技或新設計（如VR古畫展、國潮服飾）。"],
+["綜合國力","民生","綜合國力（國家整體實力）：經濟、科技、國防、文化等力量的總和。\n民生（居民日常生活）：市民的收入、教育、醫療、住屋等生活質素。\n一眼分辨：討論市民生活質素改善時，重點揀「民生」。"],
+["硬實力","軟實力","硬實力（有形物質力量）：可量化的經濟GDP、天然資源、科技專利、國防軍事。\n軟實力（無形感召力量）：難以量化的文化魅力、教育水平、外交信譽。"],
+["高質量發展","科技創新","科技創新（研發新技術）：專指研發並應用新技術以提升生產力。\n高質量發展（整體發展方向）：除創新外亦兼顧協調、綠色、開放和共享，不只追求增長速度。"],
+["融入國家發展大局","粵港澳大灣區","粵港澳大灣區（具體區域平台）：港澳加上廣東珠三角九市的合作發展規劃。\n融入國家發展大局（整體方向）：香港配合國家規劃、貢獻國家同時發展自己；參與大灣區是途徑之一。"],
+["更緊密經貿關係安排","粵港澳大灣區","更緊密經貿關係安排（CEPA）：內地與香港的自由貿易協議（港貨零關稅、放寬服務貿易准入）。\n粵港澳大灣區（城市群規劃）：港澳與珠三角九市的區域合作發展規劃。"],
+["國際合作","國際影響力","國際合作（共同行動）：各國「共同商討和行動」以應對共同議題。\n國際影響力（受重視程度）：一國「主張受重視、有話語權」。"],
+["負責任大國","人道救援","人道救援（災難救急行動）：災難發生時的具體搜救與物資援助。\n負責任大國（整體國際角色）：主動承擔國際責任的角色形象（包括救援、減排、維和等）。"],
+["人道救援","對外發展援助","人道救援（突發救急）：針對突發天災或危機，緊急派搜救隊、送帳篷藥品救急。\n對外發展援助（長遠建設）：長遠協助發展中國家建鐵路醫院及培訓技術人才，提升其自力更生能力。"],
+["人工智能","大數據","大數據（海量資料找規律）：收集並分析龐大紀錄，從中找出趨勢或顧客喜好。\n人工智能（模擬人類智能）：讓電腦具備辨認、理解、生成等能力。\n一眼分辨：題目重點若是「分析大量紀錄找出喜好」，揀「大數據」。"],
+["雲端儲存","大數據","雲端儲存（網上存放檔案）：透過互聯網將文件存放在遠端伺服器，方便跨裝置存取。\n大數據（挖掘海量資料）：收集並分析海量資料以找出預測規律。"],
+["資訊素養","虛假資訊","虛假資訊（問題本身）：網上流傳的「不實或誤導內容」。\n資訊素養（應對能力）：市民「查證來源、判斷真偽、負責任分享」的能力。"],
+["回音室效應","數碼鴻溝","回音室效應（同溫層偏見）：社交平台演算法只推送同類觀點，令用戶困在同溫層而強化偏見。\n數碼鴻溝（使用科技差距）：長者或弱勢社群因缺乏器材或技能，難以使用數碼服務。"],
+["可持續發展","減廢回收","減廢回收（具體環保行動）：源頭減廢和循環再用的日常行動。\n可持續發展（整體發展原則）：兼顧經濟、社會、環境平衡，不損害後代滿足需要的能力。"],
+["可持續發展","可再生能源","可再生能源（能源種類）：取自大自然且不會耗盡的風能、太陽能等能源。\n可持續發展（整體發展原則）：兼顧經濟、社會、環境平衡的發展原則。"],
+["公共衞生","個人責任","公共衞生（社會整體制度）：政府監測疫情、控煙、防疫以保障全民健康。\n個人責任（市民自身本分）：市民自己做好日常防護（如戴口罩、清積水）。"],
+["傳染病","非傳染病","傳染病（可傳播疾病）：由病毒或細菌等病原體引起，可人傳人或經媒介傳播（如流感、登革熱）。\n非傳染病（生活模式病）：不具傳染性，多與高油鹽糖飲食、缺乏運動、吸煙酗酒有關（如糖尿病、心臟病）。"]
 ];
 /* 避免把「同樣說得通」的概念抽作錯誤選項 */
 const NOT_OPT={
@@ -765,7 +775,9 @@ function quiz(list,lv,ask){
         }else{
           missed=true;b.disabled=true;b.classList.add("no");logConfuse(C[ans].t,C[k].t);
           const diff=(pairsOf(C[ans].t).find(([o])=>o===C[k].t)||[])[1];
-          fb.replaceChildren(el("div","fb bad"," 「"+C[k].t+"」是指："+C[k].m+"。請在上方剩餘選項再揀正確答案（此題亦會排到隊尾讓你稍後重溫一次）。"),...(diff?[el("p","frame"," 分辨貼士（"+C[ans].t+" vs "+C[k].t+"）："+diff)]:[]));
+          const bad=el("div","fb bad");
+          bad.append(el("div",null," 「"+C[k].t+"」是指："+C[k].m),el("div","mute",ic("point")+" 請在上方剩餘選項再揀正確答案（此題稍後亦會排到隊尾重溫一次）。"));
+          fb.replaceChildren(bad,...(diff?[diffBox(diff,ic("bulb")+" 分辨貼士：「"+C[ans].t+"」 vs 「"+C[k].t+"」")]:[]));
         }
       });
       box.append(b);
@@ -6088,14 +6100,33 @@ function boxChipsFor(name,hint,groups){
 function pairsOf(term){
   return PAIRS.filter(p=>p[0]===term||p[1]===term).map(([a,b,d])=>[a===term?b:a,d]);
 }
+function diffSegs(diff){
+  return String(diff||"").split(/\n+/).map(s=>s.trim()).filter(Boolean).map(line=>{
+    const isTip=/^(一眼分辨|分辨貼士|分辨口訣)/.test(line);
+    const seg=el("div","diff-seg"+(isTip?" tip":""));
+    const idx=line.indexOf("：");
+    if(idx>0&&idx<=22){
+      seg.append(el("strong",null,(isTip?ic("bulb")+" ":"")+line.slice(0,idx+1)),document.createTextNode(line.slice(idx+1)));
+    }else{
+      seg.textContent=line;
+    }
+    return seg;
+  });
+}
+function diffBox(diff,head){
+  const wrap=el("div","diff-box");
+  if(head)wrap.append(el("div","diff-head",head));
+  wrap.append(...diffSegs(diff));
+  return wrap;
+}
 function pairBox(term){
   const list=pairsOf(term);if(!list.length)return null;
-  const wrap=el("div","frame");wrap.style.borderLeft="4px solid #e09f3e";
-  wrap.append(el("strong",null,ic("bulb")+" 容易混淆的概念對比"));
-  list.forEach(([other,diff])=>{
-    const p=el("p",null);p.style.margin="6px 0 0";
-    p.append(el("strong",null,"「"+term+"」 vs 「"+other+"」："),document.createTextNode(diff));
-    wrap.append(p);
+  const wrap=el("div","diff-box");
+  wrap.append(el("div","diff-head",ic("bulb")+" 容易混淆的概念對比"));
+  list.forEach(([other,diff],i)=>{
+    const sub=el("div",null);if(i)sub.style.marginTop="10px";
+    sub.append(el("strong",null,"「"+term+"」 vs 「"+other+"」"),...diffSegs(diff));
+    wrap.append(sub);
   });
   return wrap;
 }
@@ -6170,6 +6201,10 @@ function topConfuse(){
   const c=(pet&&pet.mis&&pet.mis.c)||{};
   return Object.entries(c).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]);
 }
+function pairDialog(node){
+  closeModal();const shade=el("div"),box=el("div","card");shade.id="modal";box.setAttribute("role","dialog");box.setAttribute("aria-modal","true");
+  box.append(node);shade.append(box);document.body.append(shade);
+}
 function practicePair(a,b){
   const qs=[];
   Object.entries(BASE).forEach(([,bd])=>{
@@ -6182,7 +6217,7 @@ function practicePair(a,b){
   const items=shuffle(qs).slice(0,5),diff=(pairsOf(a).find(([o])=>o===b)||[])[1]||"";
   let idx=0,okCnt=0;
   function step(){
-    const wrap=el("div");
+    const wrap=el("div","pair-modal");
     if(idx>=items.length){
       const need=Math.max(1,items.length-1),passed=okCnt>=need,pair=[a,b].sort().join("｜");
       if(passed&&pet&&pet.mis&&pet.mis.c&&pet.mis.c[pair]){delete pet.mis.c[pair];save();burst(true)}
@@ -6190,11 +6225,11 @@ function practicePair(a,b){
       wrap.append(
         el("h2",null,ic("check")+" 分辨練習完成（"+okCnt+"／"+items.length+"）"),
         el("div","fb "+(passed?"good":"bad"),passed?ic("party")+" 太棒了！你已成功分辨「"+a+"」與「"+b+"」，此盲點紀錄已自動消除！":"還差一點點！答對 "+need+"／"+items.length+" 題才可消除此盲點，再試一次吧！"),
-        ...(diff?[el("p","frame",diff)]:[]),
+        ...(diff?[diffBox(diff,ic("bulb")+" 重點重溫：「"+a+"」 vs 「"+b+"」")]:[]),
         ...(!passed?[btn("再練一次","opt primary",()=>{closeModal();practicePair(a,b)})]:[]),
         btn("關閉","opt"+(passed?" primary":""),doneClose)
       );
-      modal(wrap);return;
+      pairDialog(wrap);return;
     }
     const [txt,ans,C]=items[idx],fb=el("div"),sb=makeSrcCard("分辨情境","第 "+(idx+1)+"／"+items.length+" 題"),qb=el("div","question");
     sb.append(el("p","dse-para",txt));
@@ -6204,12 +6239,12 @@ function practicePair(a,b){
       const bt=btn(C[k].t,"opt ans",()=>{
         wrap.querySelectorAll(".ans").forEach(x=>x.disabled=true);
         if(k===ans){bt.classList.add("ok");okCnt++;burst();fb.replaceChildren(el("div","fb good",ic("check")+" 正確！"+C[ans].t+"："+C[ans].m),btn("下一題 →","opt primary",()=>{idx++;step()}))}
-        else{bt.classList.add("no");logConfuse(C[ans].t,C[k].t);fb.replaceChildren(el("div","fb bad",ic("cross")+" 這題應選「"+C[ans].t+"」。"+(diff?"\n"+diff:"")),btn("下一題 →","opt primary",()=>{idx++;step()}))}
+        else{bt.classList.add("no");logConfuse(C[ans].t,C[k].t);fb.replaceChildren(el("div","fb bad",ic("cross")+" 這題應選「"+C[ans].t+"」。"),...(diff?[diffBox(diff,ic("bulb")+" 分辨貼士")]:[]),btn("下一題 →","opt primary",()=>{idx++;step()}))}
       });
       wrap.append(bt);
     });
     wrap.append(fb,btn("先關閉","small",closeModal));
-    modal(wrap);
+    pairDialog(wrap);
   }
   step();
 }
@@ -6252,13 +6287,11 @@ function weakTab(panel,repaint){
   if(cm.length){
     list.push(el("h2",null,"二、最常混淆的概念詞"));
     cm.slice(0,6).forEach(([pair,cnt])=>{
-      const [a,b]=pair.split("｜"),diff=(pairsOf(a).find(([o])=>o===b)||[])[1]||((a+"："+(G[a]||[""])[0])+"；"+(b+"："+(G[b]||[""])[0]));
-      const box=el("div","frame");box.style.margin="8px 0";
-      box.append(el("strong",null,"「"+a+"」 vs 「"+b+"」（混淆 "+cnt+" 次）"),
-        el("p",null,diff),
-        btn("練 5 題分辨這對概念","small primary",()=>practicePair(a,b)),
-        document.createTextNode(" "),
-        btn("去課題認詞","small",()=>pickTopic(topicOfConcept(a),0)));
+      const [a,b]=pair.split("｜"),diff=(pairsOf(a).find(([o])=>o===b)||[])[1]||((a+"："+(G[a]||[""])[0])+"\n"+(b+"："+(G[b]||[""])[0]));
+      const box=diffBox(diff,"「"+a+"」 vs 「"+b+"」（混淆 "+cnt+" 次）");box.style.margin="10px 0";
+      const actRow=el("div");actRow.style.marginTop="8px";
+      actRow.append(btn("練 5 題分辨這對概念","small primary",()=>practicePair(a,b)),document.createTextNode(" "),btn("去課題認詞","small",()=>pickTopic(topicOfConcept(a),0)));
+      box.append(actRow);
       list.push(box);
     });
   }
