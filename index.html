@@ -1015,18 +1015,37 @@ function newsSourceBox(x){
   const lnk=newsLinks(x);if(lnk)wrap.append(lnk);
   return wrap;
 }
-function newsReadQ(x){
+function rowUnitOf(cell,hdrCol){
+  const s=String(cell||"").replace(/（[^）]*）/g,"").replace(/\([^)]*\)/g,"").trim();
+  const m=s.match(/-?\d[\d,.]*\s*([%％]|[萬億千百十]*[元港元人民幣美元澳元公頃公噸噸宗人輛件條隻歲年個月倍]+)/);
+  if(m)return m[1].replace("％","%");
+  const hm=String(hdrCol||"").match(/[（(]([^）)]+)[）)]/);
+  return hm&&!/／|\//.test(hm[1])?hm[1].trim():"";
+}
+function canCompareTable(rows){
+  if(!rows||rows.length<3)return false;
+  const hdr=rows[0]||[],col=hdr[1]||"",drows=rows.slice(1).filter(r=>r&&r.length>=2&&!/截至|未完/.test(r[0]));
+  if(drows.length<2)return false;
   const numOf=s=>{const m=String(s||"").replace(/,/g,"").match(/-?\d+(?:\.\d+)?/);return m?parseFloat(m[0]):NaN};
-  if(x.rows&&x.rows.length>=3){
-    const hdr=x.rows[0]||[],col=hdr[1]||"相關數據",drows=x.rows.slice(1);
-    const full=drows.filter(r=>!/截至|未完/.test(r[0]));
-    const use=full.length>=2?full:drows;
-    const rA=use[0],rB=use[use.length-1],vA=numOf(rA[1]),vB=numOf(rB[1]);
+  if(drows.some(r=>isNaN(numOf(r[1]))))return false;
+  const units=drows.map(r=>rowUnitOf(r[1],col));
+  if(drows.every(r=>/^\d{4}/.test(String(r[0]))))return units.every(u=>u===units[0]);
+  return !!units[0]&&units.every(u=>u===units[0])&&!/指標|項目／|要求|階段/.test(String(hdr[0]||""));
+}
+function newsReadQ(x){
+  if(x.rq&&x.rq.q&&x.rq.right){
+    const o=shuffle([x.rq.right,...(x.rq.wrongs||[]).slice(0,3)]);
+    return ABCD(x.rq.q,o,o.indexOf(x.rq.right),x.rq.why||"");
+  }
+  const numOf=s=>{const m=String(s||"").replace(/,/g,"").match(/-?\d+(?:\.\d+)?/);return m?parseFloat(m[0]):NaN};
+  if(!x.noDataQ&&canCompareTable(x.rows)){
+    const hdr=x.rows[0]||[],col=hdr[1]||"相關數據",drows=x.rows.slice(1).filter(r=>!/截至|未完/.test(r[0]));
+    const rA=drows[0],rB=drows[drows.length-1],vA=numOf(rA[1]),vB=numOf(rB[1]);
     if(!isNaN(vA)&&!isNaN(vB)&&rA!==rB&&vA!==vB){
       if(/^\d{4}/.test(String(rA[0]))&&/^\d{4}/.test(String(rB[0]))){
         const up=vB>vA;
         const right=rA[0]+"至"+rB[0]+"期間，「"+col+"」由 "+rA[1]+" "+(up?"上升至 ":"下降至 ")+rB[1];
-        const w1=rA[0]+"至"+rB[0]+"期間，「"+col+"」由 "+rA[1]+" "+(up?"下降至":"上升至")+"更低或相反水平";
+        const w1=rA[0]+"至"+rB[0]+"期間，「"+col+"」呈"+(up?"持續下降":"持續上升")+"趨勢";
         const w2=rA[0]+"的「"+col+"」（"+rA[1]+"）"+(up?"高於":"低於")+rB[0]+"（"+rB[1]+"）";
         const w3=rA[0]+"與"+rB[0]+"的「"+col+"」數值完全相同";
         const o=shuffle([right,w1,w2,w3]);
@@ -1072,11 +1091,11 @@ function newsQs(x){
 function grams(list){const s=new Set();list.forEach(p=>{p.split(/[\s，。、；：（）()「」『』《》]/).forEach(seg=>{for(let i=0;i+4<=seg.length;i++)s.add(seg.slice(i,i+4))});(p.match(/\d+(?:\.\d+)?/g)||[]).forEach(d=>{if(d.length>1)s.add(d)})});return [...s]}
 function autoDataModel(x){
   if(Array.isArray(x.dm)&&x.dm.length)return x.dm;
-  const hdr=x.rows[0]||[],drows=x.rows.slice(1);
+  if(!canCompareTable(x.rows))return null;
+  const hdr=x.rows[0]||[],drows=x.rows.slice(1).filter(r=>!/截至|未完/.test(r[0]));
   const numOf=s=>{const m=String(s||"").replace(/,/g,"").match(/-?\d+(?:\.\d+)?/);return m?parseFloat(m[0]):NaN};
   if(drows.length>=2){
-    const fullRows=drows.filter(r=>!/截至|未完/.test(r[0]));
-    const rA=(fullRows.length>=2?fullRows:drows)[0],rB=(fullRows.length>=2?fullRows:drows).slice(-1)[0];
+    const rA=drows[0],rB=drows[drows.length-1];
     const vA=numOf(rA[1]),vB=numOf(rB[1]),col=hdr[1]||"相關指標";
     if(!isNaN(vA)&&!isNaN(vB)&&rA!==rB){
       if(/^\d{4}/.test(String(rA[0]))&&/^\d{4}/.test(String(rB[0]))){
@@ -1096,19 +1115,18 @@ function autoDataModel(x){
       }
     }
   }
-  if(drows.length===1&&drows[0].length>=3){
-    return ["資料顯示，「"+drows[0][0]+"」錄得明顯變化（"+drows[0][2]+"）。","具體而言，相關數值為"+drows[0][1]+"，"+drows[0][2]+"。"];
-  }
-  return ["資料顯示表中各項數據呈現明顯趨勢或高低比較。","作答時直接引用表內的年份／項目及具體數字即可（無須自行計算百分比）。"];
+  return null;
 }
 function newsWrite(x){
   const out=[],id=hash(x.d+x.h),src="資料（"+x.d+"）："+x.h;
-  if(x.rows){
-    const nums=x.rows.slice(1).flatMap(r=>r.slice(1)).map(c=>(String(c).replace(/,/g,"").match(/\d+(?:\.\d+)?/)||[""])[0]).filter(Boolean);
+  if(x.rows&&!x.noDataQ){
     const mData=autoDataModel(x);
-    out.push({id:"nd"+id,type:"數據題",q:"根據上方資料的數據表，描述「"+x.h+"」顯示的一項主要趨勢或特徵，並直接引用數據支持。（2分）",rows:x.rows,pts:x.p,links:x.src,src:src+(x.note?"　注意："+x.note:""),
-      boxes:[["① 趨勢／特徵","指出整體上升／下降／最高／最低……",[["上升","下降","增加","減少","增長","回升","下跌","最多","最少","最高","最低","高於","低於","多於","少於","比重","佔"]],8,"先歸納趨勢或高低比較特徵。"],
-      ["② 直接引用數據支持","資料顯示，由＿＿年的＿＿上升／下降至＿＿年的＿＿（直接寫表內數字，無須計%）",[nums],8,"直接引用上方數據表內的年份／項目與數字即可（無須計算百分比或差額）。"]],model:mData});
+    if(mData&&mData.length){
+      const nums=x.rows.slice(1).flatMap(r=>r.slice(1)).map(c=>(String(c).replace(/,/g,"").match(/\d+(?:\.\d+)?/)||[""])[0]).filter(Boolean);
+      out.push({id:"nd"+id,type:"數據題",q:"根據上方資料的數據表，描述「"+x.h+"」顯示的一項主要趨勢或特徵，並直接引用數據支持。（2分）",rows:x.rows,pts:x.p,links:x.src,src:src+(x.note?"　注意："+x.note:""),
+        boxes:[["① 趨勢／特徵","指出整體上升／下降／最高／最低……",[["上升","下降","增加","減少","增長","回升","下跌","最多","最少","最高","最低","高於","低於","多於","少於","比重","佔"]],8,"先歸納趨勢或高低比較特徵。"],
+        ["② 直接引用數據支持","資料顯示，由＿＿年的＿＿上升／下降至＿＿年的＿＿（直接寫表內數字，無須計%）",[nums],8,"直接引用上方數據表內的年份／項目與數字即可（無須計算百分比或差額）。"]],model:mData});
+    }
   }
   const c=x.c.find(t=>G[t]);
   if(c){
@@ -6407,7 +6425,7 @@ function maybeStartOnboarding(){
 }
 
 async function loadThemeBanks(){
-  const v="20261208b",files=["./theme1_hk.json?v="+v,"./theme2_china.json?v="+v,"./theme3_global.json?v="+v];
+  const v="20261208c",files=["./theme1_hk.json?v="+v,"./theme2_china.json?v="+v,"./theme3_global.json?v="+v];
   const res=await Promise.allSettled(files.map(u=>fetch(u).then(r=>r.ok?r.json():Promise.reject(r.status))));
   const seenNews=new Set(NEWS.map(x=>x.d+"|"+x.h)),seenExam=new Set(EXAM.map(q=>q.id));
   res.forEach(item=>{
