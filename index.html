@@ -695,7 +695,7 @@ function finish(i,once){const t=baseId();if(!baseDone(t,i)){pet.fd[t]=(pet.fd[t]
 let speakBtn=null;
 function stopSpeak(){
   try{if(typeof speechSynthesis!=="undefined")speechSynthesis.cancel()}catch(e){}
-  if(speakBtn){speakBtn.setAttribute("aria-pressed","false");speakBtn.textContent=ic("horn")+" 廣東話朗讀資料";speakBtn=null}
+  if(speakBtn){speakBtn.setAttribute("aria-pressed","false");speakBtn.textContent=ic("horn")+" 朗讀資料";speakBtn=null}
 }
 function toggleSpeak(b,txt){
   if(typeof speechSynthesis==="undefined"||typeof SpeechSynthesisUtterance==="undefined"){toast("此瀏覽器暫不支援語音朗讀功能。");return}
@@ -4761,14 +4761,14 @@ function renderDseDocs(host,srcList,q,on){
 }
 function makeReadToolbar(getSpeakText,onToggleGuide){
   const bar=el("div","src-tools");
-  const gBtn=btn(ic("bulb")+(srcGuideOn?" 已開螢光筆拆讀（按此還原試卷原貌）":" 讀寫輔助：開啟「螢光筆分段拆讀」"),"small",()=>{
+  const gBtn=btn(ic("bulb")+(srcGuideOn?" 關閉重點透視":" 重點透視（螢光筆標記）"),"small",()=>{
     srcGuideOn=!srcGuideOn;
     gBtn.setAttribute("aria-pressed",srcGuideOn);
-    gBtn.textContent=ic("bulb")+(srcGuideOn?" 已開螢光筆拆讀（按此還原試卷原貌）":" 讀寫輔助：開啟「螢光筆分段拆讀」");
+    gBtn.textContent=ic("bulb")+(srcGuideOn?" 關閉重點透視":" 重點透視（螢光筆標記）");
     onToggleGuide(srcGuideOn);
   });
   gBtn.setAttribute("aria-pressed",srcGuideOn);
-  const sBtn=btn(ic("horn")+" 廣東話朗讀資料","small",()=>toggleSpeak(sBtn,getSpeakText()));
+  const sBtn=btn(ic("horn")+" 朗讀資料","small",()=>toggleSpeak(sBtn,getSpeakText()));
   sBtn.setAttribute("aria-pressed","false");
   bar.append(gBtn,sBtn);
   return bar;
@@ -4785,7 +4785,7 @@ function openExam(q,mode){
   scrollTo(0,0);
 }
 function sourceBox(q,open){
-  const d=el("details","src src-box");d.open=!!open;d.append(el("summary",null,ic("doc")+" 資料（貼近公開試篇幅｜內附螢光筆拆讀及語音朗讀）"));
+  const d=el("details","src src-box");d.open=!!open;d.append(el("summary",null,ic("doc")+" 資料（可開重點透視及朗讀資料）"));
   const docHost=el("div");
   if((q.src&&q.src.length)||q.rows){
     d.append(makeReadToolbar(()=>dseSpeakText(q.src,q.rows,q.q),on=>renderDseDocs(docHost,q.src,q,on)));
@@ -4858,15 +4858,15 @@ function guided(q){
   function srcStep(card,foot,back,qRef){
     if(qRef)card.append(qRef);
     const askBox=el("div","question");askBox.append(el("strong",null,ic("question")+" 請作答（篩選證據）："),document.createTextNode("在下方資料中，按一下與題目相關的有用句子（可揀多句，無關背景句不必揀；揀好的句子下一步可直接引用）"));
-    const sbox=makeSrcCard("資料句子清單","有需要可按「廣東話朗讀」或「提示：幫我圈出重點句」");
+    const sbox=makeSrcCard("資料句子清單","有需要可按「朗讀資料」或「重點透視」");
     const tools=el("div","src-tools");
-    const sBtn=btn(ic("horn")+" 廣東話朗讀資料","small",()=>toggleSpeak(sBtn,dseSpeakText(q.src,q.rows,q.q)));
+    const sBtn=btn(ic("horn")+" 朗讀資料","small",()=>toggleSpeak(sBtn,dseSpeakText(q.src,q.rows,q.q)));
     sBtn.setAttribute("aria-pressed","false");
     tools.append(sBtn);
     const all=sentences(q),btns=[];
     if(q.pts){
       const evs=q.pts.map(p=>normT(p[1]));
-      const z=btn(ic("magnify")+" 讀寫輔助：幫我圈出最相關的重點句","small",()=>{btns.forEach(([b,s])=>{if(evs.some(e=>longestCopy(normT(s),e)>=5))b.classList.add("spot")});z.disabled=true});
+      const z=btn(ic("magnify")+" 重點透視：圈出相關重點句","small",()=>{btns.forEach(([b,s])=>{if(evs.some(e=>longestCopy(normT(s),e)>=5))b.classList.add("spot")});z.disabled=true});
       tools.append(z);
     }
     sbox.append(tools);
