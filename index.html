@@ -958,9 +958,10 @@ function form(box,w,typeName,onPass,howText){
   box.append(qbox,fmtCard(typeName,howText));
   let demoEl=null;
   if((w.model&&w.model.length)||w.ref){
+    const hasM=!!(w.model&&w.model.length);
     demoEl=el("details","src");demoEl.ontoggle=()=>{if(demoEl.open)peeked=true};
-    demoEl.append(el("summary",null,ic("openbook")+" 唔知點落筆？看「彩色分步示範答案」"),
-      el("p","mute","每種顏色代表一個步驟，看完用自己的字眼寫，不要整句照抄："),
+    demoEl.append(el("summary",null,ic("openbook")+" 唔知點落筆？看"+(hasM?"「彩色分步示範答案」":"「概念與思考提示」")),
+      el("p","mute",hasM?"每種顏色代表一個步驟，看完用自己的字眼寫，不要整句照抄：":"先看以下概念意思與思考方向，再用自己的字眼分步作答："),
       baseModelView(w));
   }
   const d=draft[w.id]||(draft[w.id]=w.boxes.map(()=>""));
@@ -1168,17 +1169,31 @@ function newsWrite(x){
         ["② 直接引用數據支持","資料顯示，由＿＿年的＿＿上升／下降至＿＿年的＿＿（直接寫表內數字，無須計%）",[nums],8,"直接引用上方數據表內的年份／項目與數字即可（無須計算百分比或差額）。"]],model:mData});
     }
   }
-  const c=x.c.find(t=>G[t]);
-  if(c){
-    const fact=(x.p[0]||x.h).replace(/。$/,"");
-    const mExp=[
-      "這則新聞反映「"+c+"」的情況。",
-      "資料指出，"+fact+"。",
-      "這體現"+c+"（"+G[c][0].replace(/。$/,"")+"），由於相關發展互相連繫，從而影響市民或社會。",
-      "因此，這則新聞與「"+c+"」密切相關。"
-    ];
-    out.push({id:"ne"+id,type:"解釋題",q:"參考上方資料，解釋這則新聞怎樣與「"+c+"」有關。（4分）",pts:x.p,rows:x.rows,links:x.src,src:"資料日期："+x.d+"｜標題："+x.h,
-      boxes:explain(c,grams(x.p),G[c][1].concat(c)),model:mExp,ref:c+"："+G[c][0]+(x.a?"\n思考方向："+x.a:"")});
+  const cList=(x.c||[]).filter(t=>G[t]),c=cList[0];
+  if(x.eq&&Array.isArray(x.em)&&x.em.length===4){
+    const ek=(x.ek&&x.ek.length)?x.ek:(c?[c]:["香港"]);
+    const ec=(x.ec&&x.ec.length)?x.ec:(c?G[c][1].concat(c):ek);
+    const refTxt=cList.map(t=>"【"+t+"】"+G[t][0]).join("\n")+(x.a?"\n【思考方向】"+x.a:"");
+    out.push({id:"ne"+id,type:"解釋題",q:x.eq,pts:x.p,rows:x.rows,links:x.src,src:"資料日期："+x.d+"｜標題："+x.h,
+      boxes:[
+        ["① 觀點","直接回應題目（指出一項意義／作用／影響／原因）",[ek],10,"請用完整句子直接回答題目重點（可提及："+ek.slice(0,4).join("／")+"）。"],
+        ["② 資料","資料指出……（用自己話概括上方時事的具體事實或數字）",[grams(x.p)],14,"請引用上方時事資料中的具體事實或數據作證據，不要整句照抄。"],
+        ["③ 套入概念解說","這體現／反映＿＿（概念）……由於……，令……，從而……",[ec,CAUSE],22,"請結合相關概念或分析字眼（如："+ec.slice(0,4).join("／")+"），並用「由於／令／從而」一步步推論因果，切勿跳步。"],
+        ["④ 扣題","因此，……（呼應題目作結）",[END,ek],10,"請用「因此／由此可見」作結，並扣回題目重點。"]
+      ],model:x.em,ref:refTxt});
+  }else if(c||x.q){
+    const cleanQ=x.q?x.q.trim():"";
+    const qTxt=cleanQ?(/^參考/.test(cleanQ)?cleanQ:"參考上方資料，"+cleanQ)+(/分[）)]$/.test(cleanQ)?"":"（4分）"):("參考上方資料，解釋這則時事如何體現「"+c+"」。（4分）");
+    const ek=c?[c]:grams([x.h]);
+    const ec=c?G[c][1].concat(c):ek;
+    const refTxt=(cList.length?cList.map(t=>"【概念解釋｜"+t+"】"+G[t][0]).join("\n"):"")+(x.a?(cList.length?"\n":"")+"【老師思考方向】"+x.a:"");
+    out.push({id:"ne"+id,type:"解釋題",q:qTxt,pts:x.p,rows:x.rows,links:x.src,src:"資料日期："+x.d+"｜標題："+x.h,
+      boxes:[
+        ["① 觀點","直接回應題目重點",[ek],10,"請用完整句子直接回應題目"+(c?"（可扣連「"+c+"」）":"")+"。"],
+        ["② 資料","資料指出……（概括上方時事具體事實）",[grams(x.p)],14,"請引用上方時事資料的具體內容作證據。"],
+        ["③ 套入概念解說","這體現＿＿……由於……，令……，從而……",[ec,CAUSE],22,"請結合概念意思與時事背景，用「由於／令／從而」解釋因果，不要只背默定義。"],
+        ["④ 扣題","因此，……",[END,ek],10,"請用「因此／由此可見」扣回題目作結。"]
+      ],model:null,ref:refTxt||("請參考上方時事重點，運用「觀點 → 資料 → 因果解說 → 扣題」四步作答。")});
   }
   return out;
 }
@@ -5701,7 +5716,20 @@ async function feedback(){
 }
 function mergeNews(r){
   (r.concepts||[]).forEach(([k,m,w])=>{if(k&&!G[k])G[k]=[m,w.length?w:[k]]});
-  (r.news||[]).forEach(x=>{const tp=(x.tp||[]).map(topicIdByName).filter(Boolean);x.tp=tp.length?tp:null;const i=NEWS.findIndex(y=>y.h===x.h);if(i>=0)NEWS.splice(i,1);NEWS.unshift(x)});
+  (r.news||[]).forEach(x=>{
+    const tp=(x.tp||[]).map(topicIdByName).filter(Boolean);x.tp=tp.length?tp:null;
+    const i=NEWS.findIndex(y=>y.h===x.h);
+    if(i>=0){
+      const prev=NEWS[i];NEWS.splice(i,1);
+      const keepExplain=prev.em&&(!x.q||x.q===prev.q);
+      const keepData=!x.rows||JSON.stringify(x.rows)===JSON.stringify(prev.rows);
+      x=Object.assign({},prev,x,
+        keepData?{rows:prev.rows,noDataQ:prev.noDataQ,rq:x.rq||prev.rq,dm:x.dm||prev.dm}:{},
+        keepExplain?{eq:x.eq||prev.eq,ek:x.ek||prev.ek,ec:x.ec||prev.ec,em:x.em||prev.em}:{eq:null,ek:null,ec:null,em:null}
+      );
+    }
+    NEWS.unshift(x);
+  });
 }
 function loadNews(force){
   if(!ONLINE||!me||newsLoading||(!force&&newsLoaded))return Promise.resolve();
@@ -6039,7 +6067,7 @@ function boxChipsFor(name,hint,groups){
   const out=[],add=x=>{if(x&&!out.includes(x))out.push(x)};
   const s=String(name||"");
   if(/立場/.test(s))["我同意，因為","我部分同意，因為","我不同意，因為"].forEach(add);
-  else if(/觀點|指出/.test(s))["首先，","一項好處是","有助於"].forEach(add);
+  else if(/觀點|指出/.test(s))["首先，","有助於","原因是","會令"].forEach(add);
   else if(/特徵|趨勢/.test(s))["首先，","呈持續上升趨勢","呈下降趨勢","佔比最高","高於"].forEach(add);
   else if(/資料|扣連/.test(s))["根據資料，","資料指出，"].forEach(add);
   else if(/數據/.test(s))["資料顯示，","由","年的","上升至","下降至","高於","低於"].forEach(add);
@@ -6622,7 +6650,7 @@ function maybeStartOnboarding(){
 }
 
 async function loadThemeBanks(){
-  const v="20261208d",files=["./theme1_hk.json?v="+v,"./theme2_china.json?v="+v,"./theme3_global.json?v="+v];
+  const v="20261208e",files=["./theme1_hk.json?v="+v,"./theme2_china.json?v="+v,"./theme3_global.json?v="+v];
   const res=await Promise.allSettled(files.map(u=>fetch(u).then(r=>r.ok?r.json():Promise.reject(r.status))));
   const seenNews=new Set(NEWS.map(x=>x.d+"|"+x.h)),seenExam=new Set(EXAM.map(q=>q.id));
   res.forEach(item=>{
