@@ -1222,7 +1222,12 @@ function news(){
     const tl=el("label",null,"按課題篩選");tl.htmlFor="topicsel";
     const list=inTheme.filter(x=>(newsTag==="全部"||x.c.includes(newsTag))&&(!newsTopic||topicsOfNews(x).includes(newsTopic))).sort((a,b)=>b.d.localeCompare(a.d));
     wrap.append(el("p","guide-line"," 先揀課題，點開一則新聞讀重點，再按「做自動題目」。共 "+list.length+" 則。"),pick,tl,tsel,l,sel);
-    if(ONLINE&&newsError)wrap.append(el("div","fb bad","未能讀取老師新增的時事："+newsError));
+    if(ONLINE&&me&&!newsLoaded&&!newsLoading&&!newsError)loadNews();
+    if(ONLINE&&newsError){
+      const nb=el("div","frame");nb.style.display="flex";nb.style.alignItems="center";nb.style.justifyContent="space-between";nb.style.gap="8px";nb.style.flexWrap="wrap";
+      nb.append(el("span","mute",ic("bulb")+" 內置 "+NEWS.length+" 則時事已可正常練習（暫未能同步試算表額外時事："+newsError+"）"),btn("重試同步","small",()=>{loadNews(true)}));
+      wrap.append(nb);
+    }
     list.forEach(x=>{
       const box=el("details","card"),sum=el("summary"),sbox=makeSrcCard("時事資料（"+x.d+"）","以下重點及數據已足夠作答；亦可按下方連結查看原文","news"),ul=el("ul"),ans=el("div");
       x.p.forEach(t=>ul.append(el("li",null,t)));
@@ -5563,13 +5568,24 @@ const GAS_EXEC=(()=>{
 })();
 const ONLINE=HAS_GAS||/^https:\/\/script\.google\.com\//.test(GAS_EXEC);
 const POLL=15000;
-let me=null,poll=null,syncTimer=null,newsError="";
+let me=null,poll=null,syncTimer=null,newsError="",newsLoaded=false,newsLoading=false;
 try{if(ONLINE)me=JSON.parse(sessionStorage.getItem("cs-me"))}catch(e){}
+function friendlyNetErr(e){
+  const m=String((e&&e.message)||e||"");
+  if(/Failed to fetch|Load failed|NetworkError/i.test(m))return "未能連線至 Google 試算表後台（若在內置預覽視窗測試屬正常限制；用 Chrome／Safari 開啟即可同步）";
+  return m;
+}
 function api(fn,...args){
   if(HAS_GAS)return new Promise((res,rej)=>google.script.run.withSuccessHandler(r=>r&&r.ok===false?rej(new Error(r.msg)):res(r)).withFailureHandler(rej)[fn](...args));
-  return fetch(GAS_EXEC,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({fn,args}),redirect:"follow"})
+  const call=()=>fetch(GAS_EXEC,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({fn,args}),redirect:"follow"})
     .then(r=>{if(!r.ok)throw new Error("伺服器回應錯誤（"+r.status+"）");return r.json()})
     .then(r=>{if(r&&r.ok===false)throw new Error(r.msg);return r});
+  return call().catch(e=>{
+    if(/Failed to fetch|Load failed|NetworkError/i.test(String((e&&e.message)||""))){
+      return new Promise(res=>setTimeout(res,800)).then(call).catch(e2=>{throw new Error(friendlyNetErr(e2))});
+    }
+    throw e;
+  });
 }
 function stopPoll(){clearTimeout(poll);poll=null}
 let lastSent="";
@@ -5593,7 +5609,7 @@ async function logout(){
   clearTimeout(syncTimer);syncTimer=null;
   try{await sendState();clearTimeout(syncTimer);syncTimer=null;forceOut=false}
   catch(e){if(!forceOut){forceOut=true;toast(el("span",null,"未能儲存進度；再按登出會放棄未儲存的部分"));return}forceOut=false}
-  me=null;done=[];draft={};pet=newPet();owner="";isle=null;cls=emptyClass();clearDrafts();save();
+  me=null;done=[];draft={};pet=newPet();owner="";isle=null;cls=emptyClass();newsLoaded=false;newsError="";clearDrafts();save();
   try{sessionStorage.removeItem("cs-me");localStorage.removeItem("cs-built")}catch(e){}closeModal();acct();go(9);toast(el("span",null,"已登出"));
 }
 function login(after){
@@ -5687,7 +5703,17 @@ function mergeNews(r){
   (r.concepts||[]).forEach(([k,m,w])=>{if(k&&!G[k])G[k]=[m,w.length?w:[k]]});
   (r.news||[]).forEach(x=>{const tp=(x.tp||[]).map(topicIdByName).filter(Boolean);x.tp=tp.length?tp:null;const i=NEWS.findIndex(y=>y.h===x.h);if(i>=0)NEWS.splice(i,1);NEWS.unshift(x)});
 }
-function loadNews(){if(ONLINE&&me)api("getNews",me.classCode||me.code).then(r=>{mergeNews(r);newsError="";if(level===6&&view.querySelector("details"))news()}).catch(e=>newsError=e.message)}
+function loadNews(force){
+  if(!ONLINE||!me||newsLoading||(!force&&newsLoaded))return Promise.resolve();
+  newsLoading=true;if(force){newsError="";if(level===6)news()}
+  return api("getNews",me.classCode||me.code).then(r=>{
+    newsLoading=false;newsLoaded=true;newsError="";mergeNews(r);
+    if(level===6)news();
+  }).catch(e=>{
+    newsLoading=false;newsError=friendlyNetErr(e);
+    if(level===6&&force)news();
+  });
+}
 let boardTab=0;
 function liveBoard(){
   stopTimer();stopPoll();
