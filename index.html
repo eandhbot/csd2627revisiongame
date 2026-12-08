@@ -390,7 +390,20 @@ button.look canvas,.look canvas{width:64px;max-width:none}
 .ob-lock{opacity:.42 !important;filter:grayscale(.7);cursor:not-allowed !important}
 #ob-modal{position:fixed;inset:0;z-index:200;background:rgba(20,32,56,.58);display:flex;align-items:center;justify-content:center;padding:14px}
 #ob-modal-card{max-width:420px;width:100%;background:#fffdf6;padding:18px;border:3px solid var(--line);box-shadow:0 12px 32px rgba(0,0,0,.3);border-radius:10px;text-align:center}
-/* 問答題：清楚顯示問題 → 資料 → 回答＋側邊提示選項 */
+/* 統一格局：先提供清晰資料（.src-box） → 再問問題（.question） → 答題公式／回答＋側邊提示 */
+.src-box{background:#fffdf7;border:3px solid #2b6cb0;padding:10px 12px;margin:8px 3px 10px;box-shadow:0 3px 0 #1e4e8c}
+.src-box p{margin:5px 0;line-height:1.6}
+.src-box ul{margin:6px 0;padding-left:20px;line-height:1.6}
+.src-box li{margin:4px 0}
+.src-box table{margin:6px 0}
+.src-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:800;color:#1a365d;margin:0 0 6px;padding-bottom:5px;border-bottom:2px dashed #bee3f8;font-size:.96rem}
+.src-badge{display:inline-flex;align-items:center;gap:4px;background:#dbeafe;border:2px solid var(--line);padding:1px 8px;font-size:.86rem;font-weight:800;color:#1e3a8a}
+.src-hint{font-size:.82rem;font-weight:700;color:#4a5568}
+details.src-box>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:800;color:#1a365d;font-size:.96rem}
+details.src-box>summary::-webkit-details-marker{display:none}
+details.src-box>summary::after{content:"▼ 按此展開資料";font-size:.8rem;font-weight:800;background:#eef6ff;border:2px solid var(--line);padding:1px 8px;color:#1e3a8a;flex:none}
+details.src-box[open]>summary::after{content:"▲ 按此收合資料";background:#fff3c4;color:#5a3300}
+details.src-box[open]>summary{margin-bottom:8px;padding-bottom:5px;border-bottom:2px dashed #bee3f8}
 .question{background:#e8f4ff;border-left:5px solid #1668b8;padding:12px 14px;margin:10px 3px;font-size:1.12rem;font-weight:700;line-height:1.55;color:#112d4e;box-shadow:0 -2px 0 var(--line),0 2px 0 var(--line),-2px 0 0 var(--line),2px 0 0 var(--line)}
 .qa-row{display:flex;flex-direction:column;gap:10px;margin:12px 3px;padding:10px;background:#f8fbff;border:2px solid #c8ddf0}
 .qa-main{min-width:0;display:flex;flex-direction:column;gap:6px}
@@ -483,19 +496,19 @@ function explain(target,data,concept){return [
 ["③ 套入概念解說","這反映＿＿（概念）……由於……，從而……",[concept,CAUSE],25,"要把概念詞（"+concept.join("／")+"）套入資料，並用「由於／令／從而」交代因果。"],
 ["④ 扣題","因此，……",[END,[target]],10,"用「因此」作結，扣回「"+target+"」。"]]}
 const TYPES=[
-{name:"數據題",how:"按官方應試格式：先歸納趨勢／特徵（持續上升／下降／先升後跌／最高最低），再引用起止年份與數值（如「由20XX年的XX%上升至20XX年的XX%」），並計算差額、增跌幅或倍數支持。除非題目要求，否則不必自行解釋原因。",qs:[
+{name:"數據題",how:"先看上方數據表歸納趨勢或高低比較（持續上升／下降／最高最低），再直接引用表內起止年份與數字作證（無須自行計算百分比或差額）。除非題目要求，否則不必解釋原因。",qs:[
 {id:"data",tab:"麥當勞分店",q:"參考資料，描述 2024 至 2025 年麥當勞在下列市場餐廳數目的兩項特徵。（4分）",
 rows:[["市場","2024年","2025年"],["中國內地","6820","7740"],["日本","2989","3025"],["印度","665","757"],["香港","260","266"],["越南","37","45"]],
 src:"資料來源：麥當勞公司《2025年各市場餐廳數目》（各年年底數字，單位：間）",
-boxes:[["① 特徵一（縱向趨勢）","首先，所列市場的餐廳數目呈……趨勢",[["上升","增加","增長"]],8,"指出整體上升／增長趨勢。"],
-["② 數據支持一（起止年份＋增幅）","資料顯示，＿＿由2024年的＿＿間上升至2025年的＿＿間，增加＿＿間（升幅約＿＿%）",[["6820","7740","2989","3025","665","757","260","266","37","45"],["由","增至","升至","上升至"]],14,"引用起止兩年數字並計算增加間數或升幅。"],
-["③ 特徵二（橫向比較）","其次，在所列市場中，＿＿最多，＿＿最少",[["最多","最少","最大","最小","高於","多於","少於"]],8,"比較不同市場（最多／最少／高於）。"],
-["④ 數據支持二（比較數字＋差距）","資料顯示，2025年＿＿有＿＿間，遠多於＿＿的＿＿間（相差＿＿間）",[["920","36","92","6820","7740","3025","757","45","7695"]],12,"引用比較數字及兩者差距。"]],
+boxes:[["① 特徵一（縱向趨勢）","首先，所列各市場的麥當勞餐廳數目均呈上升趨勢",[["上升","增加","增長"]],8,"指出各市場餐廳數目均上升。"],
+["② 數據支持一（直接引用兩年數字）","資料顯示，中國內地由2024年的＿＿間上升至2025年的＿＿間（或引用表內其他市場起止數字）",[["6820","7740","2989","3025","665","757","260","266","37","45"],["由","增至","升至","上升至"]],12,"直接引用表內2024年及2025年的餐廳數目（無須計算差額或升幅%）。"],
+["③ 特徵二（橫向市場比較）","其次，在所列市場中，中國內地的餐廳數目最多，越南最少",[["最多","最少","最高","最低","高於","多於","少於"]],8,"比較不同市場的餐廳數目（最多／最少／高於）。"],
+["④ 數據支持二（直接引用比較數字）","資料顯示，2025年中國內地有＿＿間，遠多於越南的＿＿間",[["6820","7740","2989","3025","757","266","45","37"]],10,"直接引用兩個市場的餐廳數目作比較（無須計算相差間數）。"]],
 model:[
-  "首先，所列市場的麥當勞餐廳數目在2024年至2025年間全部呈上升趨勢。",
-  "資料顯示，中國內地的餐廳數目由2024年的6,820間上升至2025年的7,740間，增加920間（增幅約13.5%）；印度亦由2024年的665間上升至2025年的757間，增加92間（增幅約13.8%）。",
-  "其次，在所列市場中，中國內地的餐廳總數及增加數目均為最多，越南則最少。",
-  "資料顯示，2025年中國內地達7,740間（一年淨增920間），遠高於越南的45間（一年淨增8間），兩者2025年總數相差7,695間。"
+  "首先，所列各個市場的麥當勞餐廳數目在2024年至2025年間全部呈上升趨勢。",
+  "資料顯示，中國內地的餐廳數目由2024年的6,820間上升至2025年的7,740間；日本亦由2,989間升至3,025間（香港則由260間增至266間）。",
+  "其次，在所列市場中，以中國內地的餐廳數目最多，越南則最少。",
+  "資料顯示，2025年中國內地餐廳數目達7,740間，遠高於排最末的越南（45間）。"
 ]}]},
 {name:"指出／說明題",how:"分數較少，要精簡。「指出」寫要點；「說明」要加上因果。",qs:[
 {id:"state",q:"參考資料，指出並說明跨國企業在多個市場經營的一項好處。（2分）",src:UNIQLO,
@@ -719,10 +732,19 @@ function quiz(list,lv,ask){
     box.append(fb);view.replaceChildren(box);
   })();
 }
+function makeSrcCard(title,hint){
+  const wrap=el("div","src-box"),hd=el("div","src-head");
+  hd.append(el("span","src-badge","📄 "+title));
+  if(hint)hd.append(el("span","src-hint",hint));
+  wrap.append(hd);
+  return wrap;
+}
 function build(){
   const BUILD=base().b, STEP_BG=["#ffc2d4","#ffe27a","#b8ecaa","#d6c8ff"];let step=0;const box=el("div","card"),list=el("ol","built"),pool=el("div"),fb=el("div"),leg=el("div","legend");
   BUILD.parts.forEach((p,k)=>{const sp=el("span","part",(k+1)+" "+p[0]);sp.style.background=STEP_BG[k%4];leg.append(sp)});
-  box.append(el("p",null,BUILD.q),el("p","frame",BUILD.src),el("p","mute","按下面顏色次序點選句子（其中一句與題目無關，不要揀）："),leg,list,pool,fb);
+  const sbox=makeSrcCard("資料","請先閱讀以下資料，再按下方題目砌出答案");sbox.append(el("p",null,BUILD.src));
+  const qbox=el("div","question");qbox.append(el("strong",null,"❓ 問題："),document.createTextNode(BUILD.q));
+  box.append(sbox,qbox,el("p","mute","按下面顏色次序點選句子（其中一句與題目無關，不要揀）："),leg,list,pool,fb);
   shuffle([...BUILD.parts.map((p,i)=>[p[1],i]),[BUILD.extra,-1]]).forEach(([s,i])=>{
     const b=btn(s,"opt",()=>{
       pool.querySelectorAll(".no").forEach(x=>x.classList.remove("no"));
@@ -742,7 +764,7 @@ function build(){
 }
 const LESSON=[
 {h:"第1步：審題",body:["圈出五樣東西：指令詞（要我做甚麼）、概念詞、對象（影響誰）、資料要求（參考資料／就你所知）、分數。"],ask:"「參考資料，解釋跨國企業的生產分工如何為印度帶來經濟機會。」對象是誰？",opts:["印度","蘋果公司的顧客","4分"],ans:0,why:"每一步都要圍繞印度。"},
-{h:"第2步：認題型",table:[["數據題","常見字眼：描述、特徵、趨勢","特徵＋數字"],["指出／說明題","指出、舉例、說明","要點；說明要有因果"],["解釋題","解釋、解釋你的答案","論點＋資料＋概念解說"],["討論題","討論","按指定的面向分析"],["建議題","建議、可怎樣、如何","具體做法＋為何有效"],["看法／立場題","解釋這個看法、是否同意","立場／看法＋多項論據"]],note:"另有選擇題。分類是方便溫習，作答時以題目要求為準。",ask:"「年輕人可怎樣裝備自己？」屬哪一類？",opts:["數據題","建議題","指出題"],ans:1,why:"「可怎樣」是要你提出做法並解釋。"},
+{h:"第2步：認題型",table:[["數據題","常見字眼：描述、特徵、趨勢","趨勢／比較＋直接引用數字（無須計%）"],["指出／說明題","指出、舉例、說明","要點；說明要有因果"],["解釋題","解釋、解釋你的答案","論點＋資料＋概念解說"],["討論題","討論","按指定的面向分析"],["建議題","建議、可怎樣、如何","具體做法＋為何有效"],["看法／立場題","解釋這個看法、是否同意","立場／看法＋多項論據"]],note:"另有選擇題。分類是方便溫習，作答時以題目要求為準。",ask:"「年輕人可怎樣裝備自己？」屬哪一類？",opts:["數據題","建議題","指出題"],ans:1,why:"「可怎樣」是要你提出做法並解釋。"},
 {h:"第3步：解釋題四步",table:[["① 觀點","直接回答","……能為……帶來……"],["② 資料","引用資料重點","資料指出……"],["③ 套入概念解說","用概念解釋資料，再推到結果","這反映＿＿（概念）……由於……，從而……"],["④ 扣題","回應題目","因此，……"]],note:"概念不用另起一段背定義，要放在解說中，連起資料和結果。這是練習框架，並非固定格式，要按題目調整。",ask:"引用資料後，概念詞最好怎樣用？",opts:["另寫一段完整定義，然後作結","用概念解釋這資料，再交代結果","把所有概念詞列出來"],ans:1,why:"概念要用來解釋資料，並推到題目問的結果。"},
 {h:"第4步：不要跳步",table:[["跳步","蘋果公司在印度組裝手機 → 印度經濟好"],["完整","擴充組裝 → 需要工人和配套服務 → 職位增加 → 居民收入上升 → 經濟機會"]],ask:"哪個詞最適合帶出下一步結果？「職位增加，＿＿提高居民收入。」",opts:["然而","從而","例如"],ans:1,why:"「從而」表示帶出結果。"},
 {h:"第5步：比較好壞答案",example:true,ask:"較弱答案「蘋果公司在印度組裝很多手機，所以很好。」最欠缺甚麼？",opts:["概念和解說","更長的資料抄錄","自己的名字"],ans:0,why:"沒有用概念解釋資料，也沒有交代為何對印度有利。"}
@@ -759,7 +781,7 @@ function lesson(){
       else box.append(table(c.table));
     }
     if(c.note)box.append(el("p","mute",c.note));
-    if(c.example){const w=TYPES[2].qs[0];box.append(el("p",null,w.q),el("p","frame",w.src),el("p",null,"彩色示範答案（留意每種顏色代表哪一步）："),baseModelView(w))}
+    if(c.example){const w=TYPES[2].qs[0],sb=makeSrcCard("資料","先讀資料，再看下方問題與示範答案"),qb=el("div","question");sb.append(el("p",null,w.src));qb.append(el("strong",null,"❓ 問題："),document.createTextNode(w.q));box.append(sb,qb,el("p",null,"彩色示範答案（留意每種顏色代表哪一步）："),baseModelView(w))}
     box.append(el("p",null,"小測："+c.ask));
     c.opts.forEach((o,k)=>{const b=btn(o,"opt ans",()=>{
       if(k!==c.ans){b.classList.add("no");b.disabled=true;fb.replaceChildren(el("div","fb bad"," 再看看上面的內容。"));return}
@@ -785,7 +807,7 @@ function mark(w,a,peeked){
 }
 function dataTable(rows){const tb=el("table");rows.forEach((r,i)=>{const tr=el("tr");r.forEach(c=>tr.append(el(i?"td":"th",null,c)));tb.append(tr)});return tb}
 const TYPE_FORMULA={
-  "數據題":[["① 先寫趨勢／比較","#ffc2d4"],["② 由 ___ 年的 ___ 升／跌至 ___ 年的 ___（增幅／相差 ___）","#ffe27a"]],
+  "數據題":[["① 先寫趨勢／高低比較","#ffc2d4"],["② 直接引用數字：由 ___ 年的 ___ 升／跌至 ___ 年的 ___","#ffe27a"]],
   "指出／說明題":[["① 標示重點","#ffc2d4"],["② 根據資料舉證","#ffe27a"],["③ 一句說明原因／影響","#b8ecaa"]],
   "解釋題":[["① 論點","#ffc2d4"],["② 根據資料……","#ffe27a"],["③ 套概念＋由於…從而…","#b8ecaa"],["④ 因此（扣題）","#d6c8ff"]],
   "討論題":[["① 正面段（論點＋資料＋因果）","#ffc2d4"],["② 負面段（論點＋資料＋因果）","#ffe27a"]],
@@ -793,7 +815,7 @@ const TYPE_FORMULA={
   "看法／立場題":[["① 明確表態","#ffc2d4"],["② 論點＋資料＋所知","#ffe27a"],["③ 誠然…然而…駁論","#b8ecaa"],["④ 重申立場","#d6c8ff"]]
 };
 const TYPE_SHORT={
-  "數據題":["💡 先歸納「整體趨勢」或「最高／最低」，切忌只抄數字","📝 寫齊「年份＋數字＋單位（%／億）」，每點寫 2 句即可（不必解釋原因）"],
+  "數據題":["💡 先看上方數據表，歸納「上升／下降」或「最高／最低」","📝 直接寫出表內「年份＋數字＋單位」即可（無須自己計 % 或差額！）"],
   "指出／說明題":["💡 看清題目問甚麼（困難／關注／特徵），用自己話概括，勿只寫單詞","📝 用「第一項……是……根據資料……」開頭，每點 2–3 句即可"],
   "解釋題":["💡 鎖定問「原因」定「影響」，推論勿跳步","📝 解釋句記得放進「課題概念詞」（每點獨立成段，約 3–4 句）"],
   "討論題":["💡 正反兩面選不同角度（如經濟、民生、環境），篇幅要均衡","📝 用「正面而言……」及「然而在挑戰方面……」清晰分段"],
@@ -827,20 +849,22 @@ function fmtCard(typeName,howText,opts){
 }
 function obDemoWrite(){
   const box=el("div","card");
+  const sbox=makeSrcCard("資料：國家郵政局統計數據","第 1 步：先閱讀以下數據表");
+  const tbl=dataTable([["年份","人均快遞使用量（件）"],["2021年","76.7"],["2025年","141.6"]]);
+  sbox.append(tbl);
+  const qbox=el("div","question");
+  qbox.append(el("strong",null,"❓ 【新手示範題】問題："),document.createTextNode("根據上方資料，描述 2021 至 2025 年中國人均快遞使用量的「一項」趨勢。（2分）"));
   const fmt=el("div","fmt-card");
   fmt.append(
-    el("div","fmt-title","📌 官方【數據題】答題格式公式（只需記住這兩步！）"),
-    (()=>{const r=el("div","fmt-steps"),p1=el("span","fmt-pill","① 指出趨勢（上升／下降）"),p2=el("span","fmt-pill","② 由【起始年＋數據】升／跌至【結束年＋數據】");p1.style.background="#ffc2d4";p2.style.background="#ffe27a";r.append(p1,el("span","fmt-arr","➜"),p2);return r})(),
-    el("div","fmt-rule","💡 新手示範（只練 1 個特徵、只有 1 格！）：公民科問答題要寫成「完整句子」。試試按下面 3 個填充選項，免打字直接拼出一句滿分標準答案！")
+    el("div","fmt-title","📌 官方【數據題】答題公式（無須計 %，直接寫數字！）"),
+    (()=>{const r=el("div","fmt-steps"),p1=el("span","fmt-pill","① 指出趨勢（上升／下降）"),p2=el("span","fmt-pill","② 直接引用數字：由【起始年＋數據】升／跌至【結束年＋數據】");p1.style.background="#ffc2d4";p2.style.background="#ffe27a";r.append(p1,el("span","fmt-arr","➜"),p2);return r})(),
+    el("div","fmt-rule","💡 新手示範（只練 1 個特徵、只有 1 格！）：按下面 3 個填充選項，免打字直接拼出一句完整標準答案！")
   );
-  const qbox=el("div","question");
-  qbox.append(el("strong",null,"【新手示範題】問題："),document.createTextNode("根據資料，描述 2021 至 2025 年中國人均快遞使用量的「一項」趨勢。（2分）"));
-  const tbl=dataTable([["年份","人均快遞使用量（件）"],["2021年","76.7"],["2025年","141.6"]]);
   const picked=["","",""];
   const slots=[
-    {label:"空格 ①：先揀整體趨勢",bg:"#ffc2d4",placeholder:"① 揀趨勢",opts:[["持續上升",true],["持續下降",false,"看表格：由 76.7 件變成 141.6 件是變多了，所以應揀「持續上升」喔！"]]},
-    {label:"空格 ②：揀起始年份與數據",bg:"#ffe27a",placeholder:"② 揀起始年份數據",opts:[["2021年的 76.7 件",true],["76.7",false,"官方格式要連同「年份＋單位」一起寫，揀「2021年的 76.7 件」最完整！"]]},
-    {label:"空格 ③：揀結束年份與數據（連增幅）",bg:"#b8ecaa",placeholder:"③ 揀結束年份數據",opts:[["2025年的 141.6 件（增幅逾84%）",true],["2025年",false,"記得要把 2025 年的數字和增幅一起寫出來喔！"]]}
+    {label:"空格 ①：先揀整體趨勢",bg:"#ffc2d4",placeholder:"① 揀趨勢",opts:[["持續上升",true],["持續下降",false,"看上方數據表：由 76.7 件變成 141.6 件是變多了，所以應揀「持續上升」喔！"]]},
+    {label:"空格 ②：直接揀起始年份與數字",bg:"#ffe27a",placeholder:"② 揀起始年份數據",opts:[["2021年的 76.7 件",true],["76.7",false,"記得連同「年份＋數字＋單位」一起寫，揀「2021年的 76.7 件」最完整！"]]},
+    {label:"空格 ③：直接揀結束年份與數字（無須計 %）",bg:"#b8ecaa",placeholder:"③ 揀結束年份數據",opts:[["2025年的 141.6 件",true],["2025年",false,"記得把上方表格裏 2025 年的數字「141.6 件」一起寫出來喔！"]]}
   ];
   const sentBox=el("div","ob-fill-sent"),pickArea=el("div","qa-side"),fb=el("div");
   const finishBtn=btn("🎉 完成新手教學！領取 180 金幣＋10 能量果","opt primary",()=>{
@@ -867,24 +891,28 @@ function obDemoWrite(){
       finishBtn.classList.remove("ob-glow");
     }else{
       pickArea.className="fb good";
-      pickArea.replaceChildren(el("strong",null," 完美！只用 3 下免打字填充，就砌出符合官方格式的完整句子！"),el("div",null,"以後正式做題時，每格旁邊都有「句型＋關鍵詞按鈕」幫你砌句子。現在按下面發光大按鈕領獎吧 👇"));
+      pickArea.replaceChildren(el("strong",null," 完美！先看上方資料表，再用 3 下免打字填充就砌出完整句子！"),el("div",null,"以後正式做題時，所有題目都會先顯示「資料」，每格旁邊亦有「句型＋關鍵詞按鈕」幫你砌句子。現在按下面發光大按鈕領獎吧 👇"));
       finishBtn.classList.add("ob-glow");
     }
   }
   renderDemo();
-  box.append(fmt,qbox,el("p","mute","資料：國家郵政局統計數據"),tbl,sentBox,pickArea,fb,finishBtn);
+  box.append(sbox,qbox,fmt,sentBox,pickArea,fb,finishBtn);
   view.replaceChildren(box);
 }
 function form(box,w,typeName,onPass,howText){
   const out=el("div");let peeked=false;
-  box.append(fmtCard(typeName,howText));
-  const qbox=el("div","question");qbox.append(el("strong",null,"問題："),document.createTextNode(w.q));
-  box.append(qbox);
-  if(w.rows||w.src){
-    box.append(el("p","mute","資料："));
-    if(w.rows)box.append(dataTable(w.rows));
-    if(w.src){const src=el("p",w.rows?"mute":"frame",w.src);src.style.whiteSpace="pre-line";box.append(src)}
+  if(w.rows||w.src||(w.pts&&w.pts.length)){
+    const sbox=makeSrcCard("資料","請先閱讀以下資料，再回答下方問題");
+    if(w.pts&&w.pts.length){
+      const ul=el("ul");w.pts.forEach(pt=>ul.append(el("li",null,pt)));sbox.append(ul);
+    }
+    if(w.rows){const sx=el("div","scrollx");sx.append(dataTable(w.rows));sbox.append(sx)}
+    if(w.src){const src=el("p",w.rows?"mute":null,w.src);src.style.whiteSpace="pre-line";sbox.append(src)}
+    if(w.links){const lnk=newsLinks({src:w.links});if(lnk)sbox.append(lnk)}
+    box.append(sbox);
   }
+  const qbox=el("div","question");qbox.append(el("strong",null,"❓ 問題："),document.createTextNode(w.q));
+  box.append(qbox,fmtCard(typeName,howText));
   let demoEl=null;
   if((w.model&&w.model.length)||w.ref){
     demoEl=el("details","src");demoEl.ontoggle=()=>{if(demoEl.open)peeked=true};
@@ -962,51 +990,79 @@ CONCEPTS.forEach(c=>{if(!G[c.t])G[c.t]=[c.m,{
 "金融市場融合":["資金","跨境","金融市場","投資"],
 "互相依存":["互相","影響","依賴","需要","連繫"]}[c.t]||[c.t]]});
 const hash=t=>{let h=0;for(const c of t)h=(h*31+c.codePointAt(0))>>>0;return h.toString(36)};
-const NUM=/\d+(?:\.\d+)?(?:%|萬億元|億元|萬美元|萬公噸|萬部|公噸|宗|人|元)/;
-function numberQ(x){
-  for(const p of shuffle(x.p)){
-    const m=p.match(NUM);if(!m)continue;
-    const hit=m[0],v=parseFloat(hit),unit=hit.replace(/^[\d.]+/,""),dp=(hit.match(/\.(\d+)/)||["",""])[1].length;
-    const wrong=[];[0.5,1.5,2,0.75,3].forEach(k=>{const s=(v*k).toFixed(dp);if(+s>0&&+s!==v&&!(unit==="%"&&+s>100)&&!wrong.includes(s+unit))wrong.push(s+unit)});
-    const o=shuffle([hit,...wrong.slice(0,3)]);
-    return Object.assign(ABCD("參考下方時事資料（或原文報道），空格應填哪項數據？\n"+p.replace(hit,"＿＿"),o,o.indexOf(hit),p),{mask:hit});
-  }
-  return null;
-}
 function newsLinks(x){
   const list=x.src||[];if(!list.length)return null;
   const row=el("div","news-links");
   list.forEach(([n,u])=>{
     if(/^https?:\/\//.test(u)){
-      const a=el("a","news-link","🔗 原文報道："+n+" ↗");a.href=u;a.target="_blank";a.rel="noopener";row.append(a);
+      const a=el("a","news-link","🔗 查看原文報道（"+n+"）↗");a.href=u;a.target="_blank";a.rel="noopener";row.append(a);
     }else if(n){
       row.append(el("span","mute","📰 資料來源："+n));
     }
   });
   return row.childNodes.length?row:null;
 }
-function newsSourceBox(x,maskStr){
-  const wrap=el("div","frame");wrap.style.background="#fffdf6";
-  wrap.append(el("strong",null,"📰 時事資料（"+x.d+"）："+x.h));
+function newsSourceBox(x){
+  const wrap=makeSrcCard("時事資料（"+x.d+"）","請先閱讀以下重點及數據表，再回答下方問題");
+  wrap.append(el("strong",null,x.h));
   const ul=el("ul");
-  (x.p||[]).forEach(pt=>{
-    const txt=maskStr?pt.split(maskStr).join("【＿＿】"):pt;
-    ul.append(el("li",null,txt));
-  });
+  (x.p||[]).forEach(pt=>ul.append(el("li",null,pt)));
   wrap.append(ul);
-  if(x.rows&&!maskStr){wrap.append(dataTable(x.rows));if(x.note)wrap.append(el("p","mute",x.note))}
+  if(x.rows){const sx=el("div","scrollx");sx.append(dataTable(x.rows));wrap.append(sx);if(x.note)wrap.append(el("p","mute",x.note))}
   const lnk=newsLinks(x);if(lnk)wrap.append(lnk);
   return wrap;
 }
+function newsReadQ(x){
+  const numOf=s=>{const m=String(s||"").replace(/,/g,"").match(/-?\d+(?:\.\d+)?/);return m?parseFloat(m[0]):NaN};
+  if(x.rows&&x.rows.length>=3){
+    const hdr=x.rows[0]||[],col=hdr[1]||"相關數據",drows=x.rows.slice(1);
+    const full=drows.filter(r=>!/截至|未完/.test(r[0]));
+    const use=full.length>=2?full:drows;
+    const rA=use[0],rB=use[use.length-1],vA=numOf(rA[1]),vB=numOf(rB[1]);
+    if(!isNaN(vA)&&!isNaN(vB)&&rA!==rB&&vA!==vB){
+      if(/^\d{4}/.test(String(rA[0]))&&/^\d{4}/.test(String(rB[0]))){
+        const up=vB>vA;
+        const right=rA[0]+"至"+rB[0]+"期間，「"+col+"」由 "+rA[1]+" "+(up?"上升至 ":"下降至 ")+rB[1];
+        const w1=rA[0]+"至"+rB[0]+"期間，「"+col+"」由 "+rA[1]+" "+(up?"下降至":"上升至")+"更低或相反水平";
+        const w2=rA[0]+"的「"+col+"」（"+rA[1]+"）"+(up?"高於":"低於")+rB[0]+"（"+rB[1]+"）";
+        const w3=rA[0]+"與"+rB[0]+"的「"+col+"」數值完全相同";
+        const o=shuffle([right,w1,w2,w3]);
+        return ABCD("根據上方時事資料的數據表，下列哪項描述正確？",o,o.indexOf(right),"對照上方數據表：「"+col+"」在 "+rA[0]+" 為 "+rA[1]+"，至 "+rB[0]+" 為 "+rB[1]+"。");
+      }
+      const pairs=drows.map(r=>[r[0],r[1],numOf(r[1])]).filter(p=>!isNaN(p[2])).sort((a,b)=>b[2]-a[2]);
+      if(pairs.length>=2&&pairs[0][2]>pairs[pairs.length-1][2]){
+        const hi=pairs[0],lo=pairs[pairs.length-1];
+        const right="「"+hi[0]+"」的"+col+"（"+hi[1]+"）高於「"+lo[0]+"」（"+lo[1]+"）";
+        const w1="「"+lo[0]+"」的"+col+"高於「"+hi[0]+"」";
+        const w2="表中以「"+lo[0]+"」的"+col+"最高";
+        const w3="「"+hi[0]+"」與「"+lo[0]+"」的"+col+"完全相同";
+        const o=shuffle([right,w1,w2,w3]);
+        return ABCD("根據上方時事資料的數據表，下列哪項比較正確？",o,o.indexOf(right),"對照上方數據表：「"+hi[0]+"」為 "+hi[1]+"，高於「"+lo[0]+"」的 "+lo[1]+"。");
+      }
+    }
+  }
+  if((x.p||[]).length>=2){
+    const right=x.p[x.p.length-1];
+    const pool=NEWS.filter(y=>y!==x&&y.th===x.th).flatMap(y=>y.p).concat(NEWS.filter(y=>y!==x&&y.th!==x.th).flatMap(y=>y.p)).filter(t=>!x.p.includes(t));
+    const others=shuffle([...new Set(pool)]).slice(0,3);
+    if(others.length>=2){
+      const o=shuffle([right,...others]);
+      return ABCD("根據上方時事資料，下列哪項陳述符合報道內容？",o,o.indexOf(right),"上方資料明確指出："+right);
+    }
+  }
+  return null;
+}
 function newsQs(x){
   const qs=[];
-  const right=shuffle(x.p)[0],others=shuffle(NEWS.filter(y=>y!==x).flatMap(y=>y.p).filter(t=>!x.p.includes(t))).slice(0,2);
-  if(others.length){const o=shuffle([right,...others]);qs.push(ABCD("以下哪一項是「"+x.h+"」提及的內容？",o,o.indexOf(right),"這是該新聞的重點。"))}
-  const n=numberQ(x);if(n)qs.push(n);
+  const right=(x.p||[])[0];
+  const pool=NEWS.filter(y=>y!==x&&y.th===x.th).flatMap(y=>y.p).concat(NEWS.filter(y=>y!==x&&y.th!==x.th).flatMap(y=>y.p)).filter(t=>!x.p.includes(t));
+  const others=shuffle([...new Set(pool)]).slice(0,3);
+  if(right&&others.length){const o=shuffle([right,...others]);qs.push(ABCD("根據上方時事資料，下列哪一項屬於「"+x.h+"」提及的內容？",o,o.indexOf(right),"上方時事資料第一點已列明此內容。"))}
+  const rq=newsReadQ(x);if(rq)qs.push(rq);
   const tags=x.c.filter(t=>G[t]);
   if(tags.length){
     const ans=tags[0],o=shuffle([ans,...shuffle(Object.keys(G).filter(k=>!x.c.includes(k))).slice(0,3)]);
-    qs.push(ABCD("新聞：「"+x.h+"」\n哪個概念與這則新聞最相關？",o,o.indexOf(ans),ans+"："+G[ans][0]));
+    qs.push(ABCD("參考上方時事資料，這則報道最能體現哪個公民科概念？",o,o.indexOf(ans),ans+"："+G[ans][0]));
   }
   return qs;
 }
@@ -1022,21 +1078,17 @@ function autoDataModel(x){
     if(!isNaN(vA)&&!isNaN(vB)&&rA!==rB){
       if(/^\d{4}/.test(String(rA[0]))&&/^\d{4}/.test(String(rB[0]))){
         const up=vB>vA,same=vB===vA,dir=same?"保持平穩":up?"持續上升":"下降";
-        const diff=+(Math.abs(vB-vA).toFixed(2)),isPct=/%/.test(rA[1])&&/%/.test(rB[1]);
-        const pct=!isPct&&vA>0?Math.round(Math.abs(vB-vA)/Math.abs(vA)*1000)/10:0;
-        const chg=same?"數值維持不變":(up?"增加":"減少")+(isPct?diff+"個百分點":diff+(pct?"（"+(up?"升幅":"跌幅")+"約"+pct+"%）":""));
         return [
           "資料顯示，「"+col+"」在"+rA[0]+"至"+rB[0]+"期間呈"+dir+"趨勢。",
-          "數據由"+rA[0]+"的"+rA[1]+"，"+(same?"維持於":up?"上升至":"下降至")+rB[0]+"的"+rB[1]+"，期內"+chg+"。"
+          "數據顯示，「"+col+"」由"+rA[0]+"的"+rA[1]+"，"+(same?"維持於":up?"上升至":"下降至")+rB[0]+"的"+rB[1]+"。"
         ];
       }
       const pairs=drows.map(r=>[r[0],r[1],numOf(r[1])]).filter(p=>!isNaN(p[2])).sort((a,b)=>b[2]-a[2]);
       if(pairs.length>=2){
-        const hi=pairs[0],lo=pairs[pairs.length-1],diff=+(Math.abs(hi[2]-lo[2]).toFixed(2));
-        const ratio=lo[2]>0?(hi[2]/lo[2]).toFixed(1):null;
+        const hi=pairs[0],lo=pairs[pairs.length-1];
         return [
           "資料顯示，在各項「"+col+"」中，以「"+hi[0]+"」最高，「"+lo[0]+"」最低。",
-          "數據顯示，「"+hi[0]+"」達"+hi[1]+"，高於「"+lo[0]+"」的"+lo[1]+"，兩者相差"+diff+(ratio&&+ratio>=1.2?"（約為"+ratio+"倍）":"")+"。"
+          "數據顯示，「"+hi[0]+"」為"+hi[1]+"，高於「"+lo[0]+"」的"+lo[1]+"。"
         ];
       }
     }
@@ -1044,16 +1096,16 @@ function autoDataModel(x){
   if(drows.length===1&&drows[0].length>=3){
     return ["資料顯示，「"+drows[0][0]+"」錄得明顯變化（"+drows[0][2]+"）。","具體而言，相關數值為"+drows[0][1]+"，"+drows[0][2]+"。"];
   }
-  return ["資料顯示表中各項數據呈現明顯趨勢或差距。","作答時應引用具體年份及數值（例如由某年的數值上升／下降至某年的數值，並計算差額或百分比變化）。"];
+  return ["資料顯示表中各項數據呈現明顯趨勢或高低比較。","作答時直接引用表內的年份／項目及具體數字即可（無須自行計算百分比）。"];
 }
 function newsWrite(x){
-  const out=[],id=hash(x.d+x.h),src="資料（"+x.d+"）："+x.p.join("");
+  const out=[],id=hash(x.d+x.h),src="資料（"+x.d+"）："+x.h;
   if(x.rows){
     const nums=x.rows.slice(1).flatMap(r=>r.slice(1)).map(c=>(String(c).replace(/,/g,"").match(/\d+(?:\.\d+)?/)||[""])[0]).filter(Boolean);
     const mData=autoDataModel(x);
-    out.push({id:"nd"+id,type:"數據題",q:"參考資料，描述「"+x.h+"」數據表顯示的一項主要趨勢或特徵，並引用數據支持。（2分）",rows:x.rows,src:"資料（"+x.d+"）："+x.h+(x.note?"　注意："+x.note:""),
-      boxes:[["① 趨勢／特徵","指出整體上升／下降／最高／最低……",[["上升","下降","增加","減少","增長","回升","下跌","最多","最少","最高","最低","高於","低於","多於","少於","比重","佔"]],8,"先歸納趨勢或比較特徵。"],
-      ["② 引用起止數據及計算","由＿＿年的＿＿上升／下降至＿＿年的＿＿（增幅／相差＿＿）",[nums],10,"引用起止年份與數值，並計算變化幅度或差距。"]],model:mData});
+    out.push({id:"nd"+id,type:"數據題",q:"根據上方資料的數據表，描述「"+x.h+"」顯示的一項主要趨勢或特徵，並直接引用數據支持。（2分）",rows:x.rows,pts:x.p,links:x.src,src:src+(x.note?"　注意："+x.note:""),
+      boxes:[["① 趨勢／特徵","指出整體上升／下降／最高／最低……",[["上升","下降","增加","減少","增長","回升","下跌","最多","最少","最高","最低","高於","低於","多於","少於","比重","佔"]],8,"先歸納趨勢或高低比較特徵。"],
+      ["② 直接引用數據支持","資料顯示，由＿＿年的＿＿上升／下降至＿＿年的＿＿（直接寫表內數字，無須計%）",[nums],8,"直接引用上方數據表內的年份／項目與數字即可（無須計算百分比或差額）。"]],model:mData});
   }
   const c=x.c.find(t=>G[t]);
   if(c){
@@ -1064,7 +1116,7 @@ function newsWrite(x){
       "這體現"+c+"（"+G[c][0].replace(/。$/,"")+"），由於相關發展互相連繫，從而影響市民或社會。",
       "因此，這則新聞與「"+c+"」密切相關。"
     ];
-    out.push({id:"ne"+id,type:"解釋題",q:"參考資料，解釋這則新聞怎樣與「"+c+"」有關。（4分）",src,
+    out.push({id:"ne"+id,type:"解釋題",q:"參考上方資料，解釋這則新聞怎樣與「"+c+"」有關。（4分）",pts:x.p,rows:x.rows,links:x.src,src:"資料日期："+x.d+"｜標題："+x.h,
       boxes:explain(c,grams(x.p),G[c][1].concat(c)),model:mExp,ref:c+"："+G[c][0]+(x.a?"\n思考方向："+x.a:"")});
   }
   return out;
@@ -1074,10 +1126,8 @@ function newsPractice(x){
   (function ask(){
     if(i>=qs.length){written();return}
     const q=qs[i],box=el("div","card"),fb=el("div"),qbox=el("div","question");qbox.style.whiteSpace="pre-line";
-    qbox.append(el("strong",null,"問題 "+(i+1)+"／"+qs.length+"："),document.createTextNode(q.q));
-    box.append(el("p","mute","時事小測驗｜"+x.d),qbox);
-    if(i>0)box.append(newsSourceBox(x,q.mask));
-    else{const lnk=newsLinks(x);if(lnk)box.append(lnk)}
+    qbox.append(el("strong",null,"❓ 問題 "+(i+1)+"／"+qs.length+"："),document.createTextNode(q.q));
+    box.append(el("p","mute","時事小測驗｜先閱讀上方資料，再回答下方問題"),newsSourceBox(x),qbox);
     const bs=q.opts.map((o,k)=>btn(o,"opt ans",()=>{
       bs.forEach(b=>b.disabled=true);bs[q.ans].classList.add("ok");const ok=k===q.ans;
       if(ok){right++;burst();tally("right");reward(3,"nq"+id+i)}else bs[k].classList.add("no");
@@ -1089,11 +1139,10 @@ function newsPractice(x){
     pet.got["d:news"]=1;save();setTimeout(()=>setHelp("news-write"),0);
     const wq=newsWrite(x);let k=0;
     (function draw(){
-      const wrap=el("div");wrap.append(el("div","fb good","選擇題答對 "+right+"／"+qs.length+" 題。"+(wq.length?"接着試寫一題。":"")));
+      const wrap=el("div");wrap.append(el("div","fb good","選擇題答對 "+right+"／"+qs.length+" 題。"+(wq.length?"接着根據資料試寫一題短答。":"")));
       if(wq.length){
         const w=wq[k],box=el("div","card");
         if(wq.length>1){const r=el("div","row");wq.forEach((y,j)=>{const b=btn(y.type,j===k?"primary":"",()=>{k=j;draw()});b.setAttribute("aria-pressed",j===k);r.append(b)});box.append(r)}
-        const lnk=newsLinks(x);if(lnk)box.append(lnk);
         form(box,w,w.type,()=>reward(20,w.id,true));wrap.append(box);
       }
       wrap.append(btn("返回時事庫","opt",()=>go(6)));view.replaceChildren(wrap);
@@ -1114,12 +1163,15 @@ function news(){
     wrap.append(el("p","guide-line"," 先揀課題，點開一則新聞讀重點，再按「做自動題目」。共 "+list.length+" 則。"),pick,tl,tsel,l,sel);
     if(ONLINE&&newsError)wrap.append(el("div","fb bad","未能讀取老師新增的時事："+newsError));
     list.forEach(x=>{
-      const box=el("details","card"),sum=el("summary"),ul=el("ul"),ans=el("div");x.p.forEach(t=>ul.append(el("li",null,t)));
-      sum.append(el("div","mute",x.d+"｜"+x.c.join("、")),el("strong",null,x.h));
-      box.append(sum,ul);
-      if(x.rows){box.append(dataTable(x.rows));if(x.note)box.append(el("p","mute",x.note))}
-      box.append(btn("做自動題目（得能量果）","opt primary",()=>{newsPractice(x);scrollTo(0,0)}));
-      if(x.q)box.append(el("p",null,"想一想："+x.q));
+      const box=el("details","card"),sum=el("summary"),sbox=makeSrcCard("時事資料（"+x.d+"）","以下重點及數據已足夠作答；亦可按下方連結查看原文"),ul=el("ul"),ans=el("div");
+      x.p.forEach(t=>ul.append(el("li",null,t)));
+      sum.append(el("div","mute",x.d+"｜"+x.c.join("、")+"（按此展開資料及做題）"),el("strong",null,x.h));
+      sbox.append(ul);
+      if(x.rows){const sx=el("div","scrollx");sx.append(dataTable(x.rows));sbox.append(sx);if(x.note)sbox.append(el("p","mute",x.note))}
+      const lnk=newsLinks(x);if(lnk)sbox.append(lnk);
+      box.append(sum,sbox);
+      if(x.q){const qb=el("div","question");qb.append(el("strong",null,"❓ 想一想："),document.createTextNode(x.q));box.append(qb)}
+      box.append(btn("✍️ 做自動題目（得能量果）","opt primary",()=>{newsPractice(x);scrollTo(0,0)}));
       if(x.a)box.append(btn("看建議答案（彩色重點）","opt",()=>{
         const wrapA=el("div","model");
         const raw=String(x.a).split(/(?=(?:好處|限制|作用|挑戰|機遇|原因|意義|貢獻)[:：])|[；。\n]+/).map(s=>s.trim()).filter(Boolean);
@@ -1149,7 +1201,6 @@ function news(){
         });
         ans.replaceChildren(wrapA);
       }),ans);
-      const lnk=newsLinks(x);if(lnk)box.append(lnk);
       wrap.append(box);
     });
     view.replaceChildren(wrap);
@@ -3882,8 +3933,8 @@ const withC=(q,c)=>Object.assign({},q,{c:c&&G[c]?c:undefined});
 const AREAS=[
   {id:"maze",icon:"",name:"概念迷宮",lv:1,d:"全部課題的核心概念和生活例子",bg:["#bfe3ff","#8fd88a"],
     make:()=>shuffle(allConcept()).map(x=>withC(conceptQ(x),x[2][x[1]].t)),terms:()=>[...new Set(Object.values(BASE).flatMap(b=>b.c.map(c=>c.t)))]},
-  {id:"forest",icon:"",name:"時事森林",lv:1,d:"時事庫新聞，練習看資料、找重點",bg:["#d6f5df","#5fae5a"],
-    make:()=>shuffle(NEWS).slice(0,6).flatMap(x=>newsQs(x).map(q=>Object.assign(withC(q,x.c.find(t=>G[t])),{src:x.p.join("")}))),terms:()=>[...new Set(NEWS.slice(0,8).flatMap(x=>x.c).filter(t=>G[t]))]},
+  {id:"forest",icon:"",name:"時事森林",lv:1,d:"時事庫新聞，練習先看資料、再答問題",bg:["#d6f5df","#5fae5a"],
+    make:()=>shuffle(NEWS).slice(0,6).flatMap(x=>newsQs(x).map(q=>Object.assign(withC(q,x.c.find(t=>G[t])),{src:x.p.join(""),srcTitle:x.d+"｜"+x.h,srcPts:x.p,rows:x.rows,note:x.note,links:x.src}))),terms:()=>[...new Set(NEWS.slice(0,8).flatMap(x=>x.c).filter(t=>G[t]))]},
   {id:"ruins",icon:"",name:"試題回顧",lv:2,d:"各課題重點選擇題溫習回顧",bg:["#ffe7bd","#d9a55f"],
     make:()=>shuffle([...TOPICS.flatMap(t=>topicMC(t.id)),...KNOW]),terms:()=>["改革開放","高質量發展","融入國家發展大局","國際合作"]},
   {id:"tower",icon:"",name:"答題偵探塔",lv:3,d:"找出答案犯了甚麼毛病",bg:["#cfd0ff","#7a74c4"],
@@ -4115,7 +4166,15 @@ function battle(cfg){
       const r_=stage.getBoundingClientRect();if(r_.top<0||r_.bottom>innerHeight)stage.scrollIntoView({block:"nearest",behavior:calm()?"auto":"smooth"});
     }
     const parts=[];
-    if(q.src){const d=el("details","src"),s=el("summary",null," 查看資料");d.append(s,el("p","frame",q.src));parts.push(d)}
+    if((q.srcPts&&q.srcPts.length)||q.src){
+      const d=el("details","src src-box");d.open=true;
+      d.append(el("summary",null,"📄 資料"+(q.srcTitle?"（"+q.srcTitle+"）":"")));
+      if(q.srcPts&&q.srcPts.length){const ul=el("ul");q.srcPts.forEach(pt=>ul.append(el("li",null,pt)));d.append(ul)}
+      else d.append(el("p",null,q.src));
+      if(q.rows){const sx=el("div","scrollx");sx.append(dataTable(q.rows));d.append(sx);if(q.note)d.append(el("p","mute",q.note))}
+      if(q.links){const lnk=newsLinks({src:q.links});if(lnk)d.append(lnk)}
+      parts.push(d);
+    }
     answers.append(...bs);
     body.replaceChildren(warn,...parts,text,answers,note,tools,fb);toolbar();
   }
@@ -4554,14 +4613,16 @@ let examTick=null;
 function openExam(q,mode){
   level=13;examTopic=q.paper!=null?null:q.t;examBusy=true;stopTimer();stopPoll();chrome();
   if(mode==="guided")guided(q);else if(mode==="exam")mock(q);else{
-    const c=el("div","card");c.append(el("p","mute",topicLabel(q)+"｜"+q.m+"分題"),el("p","qtext",q.q),
-      el("p",null,"想怎樣做？"),btn(" 跟住做（一步一步教你，建議第一次用）","opt primary big",()=>guided(q)),btn(" 模擬考試（自己寫，限時約 "+MINUTES[q.m]+" 分鐘）","opt big",()=>mock(q)),btn("← 返回課題","opt small",()=>goExam(q.t)));
+    const c=el("div","card");c.append(el("p","mute",topicLabel(q)+"｜"+q.m+"分題"));
+    if((q.src&&q.src.length)||q.rows)c.append(sourceBox(q,true));
+    const qb=el("div","question");qb.append(el("strong",null,"❓ 題目："),document.createTextNode(q.q));
+    c.append(qb,el("p",null,"想怎樣做？"),btn(" 跟住做（一步一步教你，建議第一次用）","opt primary big",()=>guided(q)),btn(" 模擬考試（自己寫，限時約 "+MINUTES[q.m]+" 分鐘）","opt big",()=>mock(q)),btn("← 返回課題","opt small",()=>goExam(q.t)));
     view.replaceChildren(c);
   }
   scrollTo(0,0);
 }
 function sourceBox(q,open){
-  const d=el("details","src");d.open=!!open;d.append(el("summary",null," 資料（按一下開／關）"));
+  const d=el("details","src src-box");d.open=!!open;d.append(el("summary",null,"📄 資料（請先閱讀以下資料及數據表）"));
   (q.src||[]).forEach(([n,t])=>{const p=el("p","frame");p.append(el("strong",null,n+"　"),document.createTextNode(t));d.append(p)});
   if(q.rows){const w=el("div","scrollx");w.append(dataTable(q.rows));d.append(w)}
   return d;
@@ -4594,14 +4655,19 @@ function guided(q){
     const key=steps[d.step],card=el("div","card step-card"),bar=el("progress");bar.max=steps.length;bar.value=d.step+1;bar.setAttribute("aria-label","作答進度");
     card.dataset.step=key;
     card.append(el("p","mute"," 跟住做｜"+topicLabel(q)+"｜"+q.m+"分"),el("div","stepno","第 "+(d.step+1)+" 步，共 "+steps.length+" 步"),bar);
-    if(key!=="done")card.append(fmtCard(examTypeOf(q),null,{open:key==="read",chipRule:false}));
-    const qbox=el("div","question");qbox.append(el("strong",null,"題目："),document.createTextNode(q.q));card.append(qbox);
+    if(key!=="src"&&((q.src&&q.src.length)||q.rows))card.append(sourceBox(q,key==="read"||partOf(key)==="e"));
+    const qbox=el("div","question");qbox.append(el("strong",null,"❓ 題目："),document.createTextNode(q.q));
     const back=btn("← 上一步","small",()=>move(-1));back.disabled=!d.step;
     const foot=el("div","row foot");
-    if(key==="read")readStep(card,foot,back);
-    else if(key==="src")srcStep(card,foot,back);
-    else if(key==="done")doneStep(card,foot,back);
-    else boxStep(card,foot,back,key);
+    if(key==="src"){
+      srcStep(card,foot,back,qbox);
+    }else{
+      card.append(qbox);
+      if(key!=="done")card.append(fmtCard(examTypeOf(q),null,{open:key==="read",chipRule:false}));
+      if(key==="read")readStep(card,foot,back);
+      else if(key==="done")doneStep(card,foot,back);
+      else boxStep(card,foot,back,key);
+    }
     card.append(foot,btn("先離開（答案會保留）","opt small",()=>backExam(q)));
     view.replaceChildren(card);
   }
@@ -4620,14 +4686,16 @@ function guided(q){
     });
     card.append(later);foot.append(back,next);
   }
-  function srcStep(card,foot,back){
-    card.append(el("p","guide-line"," 按一下有用的句子（可以揀幾句）。揀了的句子，下一步可以直接用。"));
-    const list=el("div"),all=sentences(q),btns=[];
-    (q.src||[]).forEach(([n])=>{if(/模擬/.test(n))list.append(el("p","mute","「模擬資料」是為練習而寫的例子，並非真實調查。"))});
-    all.forEach(([n,s])=>{const b=btn("","sent",()=>{const i=d.ev.indexOf(s);if(i<0)d.ev.push(s);else d.ev.splice(i,1);b.setAttribute("aria-pressed",d.ev.includes(s));saveDrafts()});b.append(el("span","mute",n+"　"),document.createTextNode(s));b.setAttribute("aria-pressed",d.ev.includes(s));btns.push([b,s]);list.append(b)});
-    card.append(list);
+  function srcStep(card,foot,back,qbox){
+    const sbox=makeSrcCard("資料（點選有用句子）","按一下與題目相關的資料句（可揀多句），下一步可直接引用");
+    (q.src||[]).forEach(([n])=>{if(/模擬/.test(n))sbox.append(el("p","mute","「模擬資料」是為練習而寫的例子，並非真實調查。"))});
+    if(q.rows){const sx=el("div","scrollx");sx.append(dataTable(q.rows));sbox.append(sx)}
+    const all=sentences(q),btns=[];
+    all.forEach(([n,s])=>{const b=btn("","sent",()=>{const i=d.ev.indexOf(s);if(i<0)d.ev.push(s);else d.ev.splice(i,1);b.setAttribute("aria-pressed",d.ev.includes(s));saveDrafts()});b.append(el("span","mute",n+"　"),document.createTextNode(s));b.setAttribute("aria-pressed",d.ev.includes(s));btns.push([b,s]);sbox.append(b)});
     const spot=perks().spot;
-    if(spot&&q.pts){const evs=q.pts.map(p=>normT(p[1])),z=btn(" 放大鏡：圈出有用的句子","opt small",()=>{btns.forEach(([b,s])=>{if(evs.some(e=>longestCopy(normT(s),e)>=6))b.classList.add("spot")});z.disabled=true});card.append(z)}
+    if(spot&&q.pts){const evs=q.pts.map(p=>normT(p[1])),z=btn(" 放大鏡：圈出有用的句子","opt small",()=>{btns.forEach(([b,s])=>{if(evs.some(e=>longestCopy(normT(s),e)>=6))b.classList.add("spot")});z.disabled=true});sbox.append(z)}
+    card.append(sbox);
+    if(qbox)card.append(qbox);
     foot.append(back,btn("下一步 →","primary",()=>{if(!d.ev.length&&!d.warned){d.warned=true;toast(el("span",null,"建議揀最少一句。再按一次可略過。"));return}move(1)}));
   }
   function boxStep(card,foot,back,key){
@@ -4635,7 +4703,6 @@ function guided(q){
     l.style.background=PARTS[part][1];t.id="box";l.htmlFor="box";t.value=d.b[key]||"";t.maxLength=500;t.placeholder="在這裏打字……";
     let warned=false;t.oninput=()=>{d.b[key]=t.value;warned=false;saveDrafts();fb.replaceChildren()};
     card.append(l,el("p","guide-line"," "+how));
-    if((q.src&&q.src.length)||q.rows)card.append(sourceBox(q,part==="e"));
     if(part!==key&&part!=="p"){const so=["p","e","x"].slice(0,"pexb".indexOf(part)).map(x=>d.b["p"+key[1]+x]).filter(Boolean).map(dot).join("");if(so)card.append(el("p","sofar","你剛寫的："+so))}
     card.append(t);
     const chips=el("div","chips");starts.forEach(s=>chips.append(btn(s,"chip",()=>insert(t,s))));
@@ -4682,7 +4749,7 @@ function mock(q){
   const d=draftOf(q.id),total=(MINUTES[q.m]+perks().time)*60,card=el("div","card step-card"),clock=el("div","stepno"),t=el("textarea"),count=el("div","mute"),fb=el("div");
   if(d.left==null||d.left<=0)d.left=total;
   const bar=el("progress");bar.max=total;bar.setAttribute("aria-label","剩餘時間");card.dataset.step="exam";card.append(el("p","mute"," 模擬考試｜"+topicLabel(q)+"｜"+q.m+"分"),clock,bar);
-  const qbox=el("div","question");qbox.append(el("strong",null,"題目："),document.createTextNode(q.q));
+  const qbox=el("div","question");qbox.append(el("strong",null,"❓ 題目："),document.createTextNode(q.q));
   const mockHelp=el("details","src"),chipRow=el("div","chips");
   ["首先，","其次，","資料A指出，","就我所知，","這反映","由於","，令","，從而","因此，","誠然，","然而，","總括而言，"].forEach(w=>chipRow.append(btn(w,"chip",()=>insert(t,w))));
   mockHelp.append(el("summary",null,ic("openbook")+" 寫字輔助：按一下插入連接詞／看彩色示範答案"),
@@ -4692,7 +4759,8 @@ function mock(q){
     seeModel.append(el("summary",null," 真的唔識寫？展開看「彩色示範答案」（看完必須用自己話寫，照抄最多1星）"),modelView(q));
     mockHelp.append(seeModel);
   }
-  card.append(fmtCard(examTypeOf(q),null,{open:false,chipRule:false}),qbox,sourceBox(q,true),el("p","guide-line"," 自己寫完整答案。分段寫，每段一個要點。"));
+  if((q.src&&q.src.length)||q.rows)card.append(sourceBox(q,true));
+  card.append(qbox,fmtCard(examTypeOf(q),null,{open:false,chipRule:false}),el("p","guide-line"," 自己寫完整答案。分段寫，每段一個要點。"));
   t.id="mock";t.rows=12;t.maxLength=3500;t.value=d.t||"";t.setAttribute("aria-label","你的答案");t.placeholder="在這裏寫你的答案……";
   const tally_=()=>count.textContent="已寫 "+normT(t.value).length+" 字";
   t.oninput=()=>{d.t=t.value;saveDrafts();tally_();fb.replaceChildren()};tally_();
@@ -4830,16 +4898,18 @@ function matBox(mats){
 }
 function paperSet(i){
   paperScreen();
-  const s=PAPER[i],wrap=el("div"),head=el("div","card"),mats=el("details","src");mats.open=true;
-  head.append(el("p","mute","第"+"一二三"[i]+"題　"+s.title),btn("← 返回模擬卷","small",paperHome),el("p","guide-line",ic("point")+" 先讀資料，再由 (a) 開始做。"));
-  mats.append(el("summary",null," 資料（按一下開／關）"),matBox(s.mats));head.append(mats);
-  const src=el("details");src.append(el("summary",null,"資料出處（改寫自公開新聞）"));
-  s.news.forEach(h=>{const x=NEWS.find(n=>n.h===h);if(!x)return;(x.src||[]).slice(0,1).forEach(([n,u])=>{if(!/^https?:\/\//.test(u))return;const p=el("p","mute"),a=el("a",null,x.d+" "+h+"（"+n+"）");a.href=u;a.target="_blank";a.rel="noopener";p.append(a);src.append(p)})});
-  head.append(src);wrap.append(head);
+  const s=PAPER[i],wrap=el("div"),head=el("div","card"),mats=el("details","src src-box");mats.open=true;
+  head.append(el("p","mute","第"+"一二三"[i]+"題　"+s.title),btn("← 返回模擬卷","small",paperHome),el("p","guide-line",ic("point")+" 先閱讀下方資料A、B、C，再由 (a) 題開始回答。"));
+  mats.append(el("summary",null,"📄 資料A、B、C（請先閱讀以下資料）"),matBox(s.mats));
+  const linkRow=el("div","news-links");
+  s.news.forEach(h=>{const x=NEWS.find(n=>n.h===h);if(!x)return;(x.src||[]).slice(0,1).forEach(([n,u])=>{if(!/^https?:\/\//.test(u))return;const a=el("a","news-link","🔗 原文出處："+h+"（"+n+"）↗");a.href=u;a.target="_blank";a.rel="noopener";linkRow.append(a)})});
+  if(linkRow.childNodes.length)mats.append(linkRow);
+  head.append(mats);wrap.append(head);
   let k=0;const letter=()=>"("+"abcde"[k++]+")";
   s.mc.forEach((m,j)=>{
     const c=el("div","card pq"),fb=el("div"),key="pm:"+i+":"+j;c.dataset.mc=j;
-    c.append(el("p","mute",letter()+" 選擇題｜1 分"),el("p","qtext",m.q));
+    const qb=el("div","question");qb.append(el("strong",null,"❓ "+letter()+" 選擇題（1 分）："),document.createTextNode(m.q));
+    c.append(el("p","mute","（請參照上方資料A、B、C作答）"),qb);
     const order=shuffle(m.opts.map((o,n)=>n)),bs=order.map(n=>btn(m.opts[n],"opt ans",()=>{const ok=n===m.ans,mine=bs[order.indexOf(n)];bs.forEach(b=>b.disabled=true);bs[order.indexOf(m.ans)].classList.add("ok");if(!ok)mine.classList.add("no");
       if(ok){tally("right");if(!pet.got[key]){pet.got[key]=1;gain({xp:5,w:3})}}
       fb.replaceChildren(el("div","fb "+(ok?"good":"bad"),(ok?" 答對，得 1 分。":" 未答對。")+"解釋："+m.why));if(!ok)fb.append(btn("再做一次","small",()=>{bs.forEach(b=>{b.disabled=false;b.classList.remove("ok","no")});fb.replaceChildren()}))}));
@@ -4847,7 +4917,8 @@ function paperSet(i){
   });
   {
     const m=s.short,c=el("div","card pq"),t=el("textarea"),fb=el("div"),key="ps:"+i;c.id="paper-short";
-    c.append(el("p","mute",letter()+" 指出｜2 分"),el("p","qtext",m.q),el("p","guide-line",ic("point")+" 寫兩句：第一句直接講出答案；第二句寫「資料B指出……」。"));
+    const qb=el("div","question");qb.append(el("strong",null,"❓ "+letter()+" 指出題（2 分）："),document.createTextNode(m.q));
+    c.append(sourceBox({src:m.src},true),qb,el("p","guide-line",ic("point")+" 寫兩句：第一句直接講出答案；第二句寫「資料B指出……」。"));
     t.maxLength=300;t.setAttribute("aria-label","你的答案");t.placeholder="答案：……。資料B指出，……";
     const go_=btn("檢查答案","opt primary",()=>{
       const v=t.value.trim(),n=normT(v),from=normT(m.src[0][1]);
@@ -4858,7 +4929,7 @@ function paperSet(i){
       const tb=el("table");[["2分",m.full],["1分","有指出要點，但不清楚，或沒有資料支持"],["0分","沒有回應題目，或只抄無關資料"]].forEach(([a,b])=>{const tr=el("tr");tr.append(el("th",null,a),el("td","left",b));tb.append(tr)});
       fb.append(el("p","frame","參考答案（不是唯一答案）："+m.ans),tb,el("p","mute","電腦只檢查格式和用詞。對照上表，想想自己得幾分。"));
     });
-    c.append(sourceBox({src:m.src},false),t,go_,fb);wrap.append(c);
+    c.append(t,go_,fb);wrap.append(c);
   }
   s.longs.forEach(q=>{
     const c=el("div","card pq"),r=exRec(q.id),row=el("div","row");c.dataset.q=q.id;
@@ -5760,7 +5831,7 @@ function boxChipsFor(name,hint,groups){
   else if(/觀點|指出/.test(s))["首先，","一項好處是","有助於"].forEach(add);
   else if(/特徵|趨勢/.test(s))["首先，","呈持續上升趨勢","呈下降趨勢","佔比最高","高於"].forEach(add);
   else if(/資料|扣連/.test(s))["根據資料，","資料指出，"].forEach(add);
-  else if(/數據/.test(s))["資料顯示，由","年的","上升至","下降至","增幅達","相差"].forEach(add);
+  else if(/數據/.test(s))["資料顯示，","由","年的","上升至","下降至","高於","低於"].forEach(add);
   else if(/建議/.test(s))["我建議可","可以透過"].forEach(add);
   else if(/正面/.test(s))["正面方面，"].forEach(add);
   else if(/負面/.test(s))["負面方面，"].forEach(add);
@@ -6039,8 +6110,10 @@ function fix(){
   let idx=0;
   function draw(){
     const it=items[idx],box=el("div","card"),fb=el("div"),step2=el("div");
-    box.append(el("p","mute","改錯練習 "+(idx+1)+"／"+items.length+"｜彩色步驟標示：先找紅框毛病，再改寫那一句"),
-      el("p",null,it.q),el("p","frame",it.src),el("h2",null,"有問題的學生答案（按顏色看步驟）："));
+    const sbox=makeSrcCard("資料","請先閱讀以下資料，再檢查下方學生答案有何問題");sbox.append(el("p",null,it.src));
+    const qbox=el("div","question");qbox.append(el("strong",null,"❓ 問題："),document.createTextNode(it.q));
+    box.append(el("p","mute","改錯練習 "+(idx+1)+"／"+items.length+"｜彩色步驟標示：先讀資料與題目，再找紅框毛病並改寫"),
+      sbox,qbox,el("h2",null,"有問題的學生答案（按顏色看步驟）："));
     const leg=el("div","legend");
     [["① 觀點","#ffc2d4"],["② 資料","#ffe27a"],["❌ 有問題那句","#ffd6d6"],["④ 扣題","#d6c8ff"]].forEach(([n,bg])=>{const sp=el("span","part",n);sp.style.background=bg;leg.append(sp)});
     const ansBox=el("div","model"),ansP=el("p"),[p1,p2]=splitWeakPrefix(it.weak[0]);
@@ -6175,8 +6248,11 @@ function sourcePage(){
       return;
     }
     const item=list[idx],box=el("div","card"),fb=el("div");
+    const sbox=makeSrcCard("資料","請先閱讀以下資料來源與內容，再判斷下方說法是否合理");
+    sbox.append(el("p",null,item.src),el("p","frame","💬 待判斷的說法："+item.claim));
+    const qbox=el("div","question");qbox.append(el("strong",null,"❓ 問題："),document.createTextNode(item.q));
     box.append(el("p","mute","資料偵探 "+(idx+1)+"／"+list.length+"｜判斷資料可信度與推論是否合理"),
-      el("p","frame","【資料】"+item.src),el("p","frame","【說法】"+item.claim),el("p",null,item.q));
+      sbox,qbox);
     const ord=shuffle(item.opts.map((_,i)=>i));
     ord.forEach(k=>{
       const b=btn(item.opts[k],"opt ans",()=>{
@@ -6324,7 +6400,7 @@ function maybeStartOnboarding(){
 }
 
 async function loadThemeBanks(){
-  const v="20261208a",files=["./theme1_hk.json?v="+v,"./theme2_china.json?v="+v,"./theme3_global.json?v="+v];
+  const v="20261208b",files=["./theme1_hk.json?v="+v,"./theme2_china.json?v="+v,"./theme3_global.json?v="+v];
   const res=await Promise.allSettled(files.map(u=>fetch(u).then(r=>r.ok?r.json():Promise.reject(r.status))));
   const seenNews=new Set(NEWS.map(x=>x.d+"|"+x.h)),seenExam=new Set(EXAM.map(q=>q.id));
   res.forEach(item=>{
