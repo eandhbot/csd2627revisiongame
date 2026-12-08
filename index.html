@@ -401,19 +401,17 @@ button.look canvas,.look canvas{width:64px;max-width:none}
   .qa-row{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(220px,.9fr);align-items:start;gap:12px}
 }
 /* 醒目官方答題格式公式卡＋新手單格填充示範 */
-.fmt-card{background:#fff6d1;border:3px solid #d97706;padding:12px 14px;margin:10px 3px 14px;box-shadow:0 4px 0 #b45309}
-.fmt-title{font-size:1.08rem;font-weight:900;color:#7c2d12;margin:0 0 8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.fmt-steps{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0 8px}
-.fmt-pill{font-weight:800;font-size:.95rem;padding:4px 10px;border:2px solid var(--line);color:var(--ink)}
+.fmt-card{background:#fff6d1;border:3px solid #d97706;padding:10px 12px;margin:8px 3px 12px;box-shadow:0 3px 0 #b45309}
+.fmt-title{font-size:1.02rem;font-weight:900;color:#7c2d12;margin:0 0 6px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.fmt-steps{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0 6px}
+.fmt-pill{font-weight:800;font-size:.92rem;padding:3px 9px;border:2px solid var(--line);color:var(--ink)}
 .fmt-arr{font-weight:900;color:#9a3412}
-.fmt-rule{font-size:.96rem;font-weight:700;color:#451a03;background:#fffdf5;padding:7px 10px;border-left:4px solid #d97706;margin-top:6px;line-height:1.5}
-.fmt-detail{margin-top:8px;background:#fffdf6;border:2px solid #e0a82e;padding:6px 10px}
-.fmt-detail>summary{cursor:pointer;font-weight:900;color:#7c2d12;font-size:.96rem;padding:2px 0;user-select:none}
-.fmt-grid{display:grid;gap:8px;margin-top:8px}
-@media (min-width:720px){.fmt-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.fmt-box{background:#fff;border:2px solid var(--line);padding:8px 10px;font-size:.92rem;line-height:1.55}
-.fmt-box strong{display:block;font-size:.96rem;color:#7c2d12;margin-bottom:4px;padding-bottom:3px;border-bottom:2px dashed #f3d078}
-.fmt-box ul{margin:0;padding-left:18px}.fmt-box li{margin:3px 0}
+.fmt-mini{margin:4px 0 0;padding:5px 9px;background:#fffdf6;border-left:4px solid #d97706;font-size:.92rem;line-height:1.5;color:#451a03}
+.fmt-mini div{margin:1px 0}
+.fmt-rule{font-size:.92rem;font-weight:700;color:#451a03;background:#fffdf5;padding:6px 9px;border-left:4px solid #d97706;margin-top:6px;line-height:1.45}
+.news-links{display:flex;flex-wrap:wrap;gap:8px;margin:8px 3px 4px;align-items:center}
+.news-link{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;background:#eef6ff;border:2px solid var(--line);font-size:.86rem;font-weight:700;color:var(--ink);text-decoration:none}
+.news-link:hover{background:#ffe45c}
 .ob-fill-sent{background:#fff;border:3px solid var(--line);padding:14px;margin:10px 3px;font-size:1.12rem;line-height:1.9;font-weight:700}
 .ob-blank{display:inline-block;padding:2px 10px;margin:0 3px;border:2px dashed #d97706;background:#fff8db;color:#9a3412;border-radius:4px}
 .ob-blank.filled{border-style:solid;border-color:var(--line);color:var(--ink)}
@@ -787,117 +785,20 @@ function mark(w,a,peeked){
 }
 function dataTable(rows){const tb=el("table");rows.forEach((r,i)=>{const tr=el("tr");r.forEach(c=>tr.append(el(i?"td":"th",null,c)));tb.append(tr)});return tb}
 const TYPE_FORMULA={
-  "數據題":[["① 標示趨勢／比較特徵","#ffc2d4"],["② 由____年的____升／跌至____年的____（增幅／相差____）","#ffe27a"]],
-  "指出／說明題":[["① 標示並概括重點","#ffc2d4"],["② 根據資料舉證","#ffe27a"],["③ 簡要說明為何構成該情況","#b8ecaa"]],
-  "解釋題":[["① 主題論點","#ffc2d4"],["② 引用資料／例子","#ffe27a"],["③ 套概念＋由於…令…從而…","#b8ecaa"],["④ 因此（扣回題眼）","#d6c8ff"]],
-  "討論題":[["① 正面／機遇段（論點＋資料＋因果）","#ffc2d4"],["② 負面／挑戰段（論點＋資料＋因果）","#ffe27a"]],
-  "建議題":[["① 主體＋具體可行措施","#ffc2d4"],["② 對準資料痛點","#ffe27a"],["③ 解釋如何運作及預期成效","#b8ecaa"],["④ 扣題","#d6c8ff"]],
-  "看法／立場題":[["① 開首鮮明表態","#ffc2d4"],["② 論點＋資料＋就你所知","#ffe27a"],["③ 誠然…然而…駁論另一面","#b8ecaa"],["④ 總括重申立場","#d6c8ff"]]
+  "數據題":[["① 先寫趨勢／比較","#ffc2d4"],["② 由 ___ 年的 ___ 升／跌至 ___ 年的 ___（增幅／相差 ___）","#ffe27a"]],
+  "指出／說明題":[["① 標示重點","#ffc2d4"],["② 根據資料舉證","#ffe27a"],["③ 一句說明原因／影響","#b8ecaa"]],
+  "解釋題":[["① 論點","#ffc2d4"],["② 根據資料……","#ffe27a"],["③ 套概念＋由於…從而…","#b8ecaa"],["④ 因此（扣題）","#d6c8ff"]],
+  "討論題":[["① 正面段（論點＋資料＋因果）","#ffc2d4"],["② 負面段（論點＋資料＋因果）","#ffe27a"]],
+  "建議題":[["① 誰做＋具體做法","#ffc2d4"],["② 針對資料問題","#ffe27a"],["③ 解釋預期成效","#b8ecaa"]],
+  "看法／立場題":[["① 明確表態","#ffc2d4"],["② 論點＋資料＋所知","#ffe27a"],["③ 誠然…然而…駁論","#b8ecaa"],["④ 重申立場","#d6c8ff"]]
 };
-const TYPE_GUIDE={
-  "數據題":{
-    think:[
-      "① 先看清題目要求描述「整體趨勢」、「最高／最低比較」還是「佔比變化」",
-      "② 圈出表內起止年份、單位（如 %、萬、億元）及最顯著的倍數或差額",
-      "③ 先用一句概括變化方向，再引用數字作證，切忌只抄數字而不歸納"
-    ],
-    frame:[
-      "① 標示特徵：「第一項特徵是【項目】呈持續上升／下降趨勢。」",
-      "② 引用起止數據：「資料顯示，【指標】由____年的____上升／下降至____年的____」",
-      "③ 補充幅度：「（增幅約____／相差____），反映增長顯著。」"
-    ],
-    tips:[
-      "寫齊「年份＋準確數字＋單位」，切勿漏寫 % 或「萬／億」",
-      "如有分項數據，可多比較「最高 vs 最低」或「升幅最快的一項」",
-      "每項特徵寫 2 句完整句子即可，準確簡潔最取分"
-    ]
-  },
-  "指出／說明題":{
-    think:[
-      "① 看清題眼要你指出甚麼（例如：現象？困難？關注？疑慮？優勢？）",
-      "② 回到資料圈出對應線索，用自己的文字濃縮概括成清晰重點",
-      "③ 每個重點都要「概括重點 ＋ 簡單說明」，絕不能只寫兩三個單詞"
-    ],
-    frame:[
-      "① 標示語＋重點：「第一項困難／關注／特徵是……」",
-      "② 引用資料：「根據資料，……（摘錄關鍵事實或數據，勿整段照抄）」",
-      "③ 簡要說明：「這反映／導致……，因此構成上述關注。」"
-    ],
-    tips:[
-      "開首用「第一項……是……」點明重點，閱卷員一眼即見得分位",
-      "善用「根據資料，……」引出具體事例或數字作證據",
-      "每個重點寫 2–3 句即可，清晰到位不用寫太長"
-    ]
-  },
-  "解釋題":{
-    think:[
-      "① 分清因果方向：題目問「原因（為何出現）」還是「影響／如何促進（帶來甚麼結果）」？",
-      "② 把資料線索配對本課題概念詞（如法治、優勢互補、資訊素養）",
-      "③ 推論切忌「跳步」，要用因果詞一步步推到題目問的核心字眼"
-    ],
-    frame:[
-      "① 主題句：「首先，【措施／現象】有助促進……」",
-      "② 引用證據：「資料A指出，……（6分題可加『就我所知，……』）」",
-      "③ 概念＋因果鏈：「這體現【概念詞】；由於……，令……，從而……」",
-      "④ 扣題句：「因此，這能有效推動【題目關鍵字】。」"
-    ],
-    tips:[
-      "解釋句是得分關鍵：記得自然融入 1–2 個課題概念詞",
-      "若題目寫明「參考資料及就你所知」，必須補充一個資料以外的真實例子",
-      "每個論點獨立成段（每段約 3–4 句），層次最清晰"
-    ]
-  },
-  "討論題":{
-    think:[
-      "① 留意題目要求雙面剖析（如「正面與負面影響」或「機遇與挑戰」）",
-      "② 選取不同角度切入（如經濟、民生、環境、文化或不同持份者）",
-      "③ 正反兩面均須引用資料／例子並作因果推論，篇幅保持均衡"
-    ],
-    frame:[
-      "① 正面／機遇段：「正面而言，……根據資料……由於……從而帶來好處。」",
-      "② 負面／挑戰段：「另一方面，在挑戰上……資料顯示……若缺乏規管便會引致……」"
-    ],
-    tips:[
-      "每段開首用「正面方面，……」與「然而在負面影響方面，……」清楚區分",
-      "避免兩段重複同一件事的正反話，宜選兩個具體不同層面分析",
-      "每段寫 3–4 句，做到有觀點、有證據、有推論"
-    ]
-  },
-  "建議題":{
-    think:[
-      "① 先看題目有否指定行動主體（如「政府」、「學校」、「企業」或「個人」）",
-      "② 針對資料揭示的痛點或漏洞「對症下藥」，措施必須具體可行（勿只寫「加強宣傳」四字）",
-      "③ 必須清楚解釋「措施怎樣執行」以及「為何能解決該問題」"
-    ],
-    frame:[
-      "① 主體＋具體做法：「首先，建議【主體】推行【具體措施／計劃】……」",
-      "② 扣連資料痛點：「針對資料提到……的問題／不足，」",
-      "③ 解釋預期成效：「透過……能令……，從而有效改善……（扣題）。」"
-    ],
-    tips:[
-      "寫清「誰做＋做甚麼＋怎樣做」（例：政府資助屋苑增設智能廚餘機並提供積分獎賞）",
-      "多項建議宜從不同層面提出（如：立法規管、宣傳教育、經濟誘因／基建配套）",
-      "每項建議獨立成段，約 3–4 句寫明做法與成效"
-    ]
-  },
-  "看法／立場題":{
-    think:[
-      "① 第一句必須明確表態（如「我在很大程度上同意」／「我同意」），切忌寫「一半一半」",
-      "② 全文立場前後一致，構思 2 個支持立場的不同角度論點（綜合所有資料＋就你所知）",
-      "③ 8分高分關鍵是加入「駁論段」：先指出另一面看法或限制，再解釋為何你的立場仍然更成立"
-    ],
-    frame:[
-      "① 開首表態：「我（在很大程度上）同意……，以下從多方面分析。」",
-      "② 支持論點（2段）：「首先／其次，……根據資料……加上就我所知……可見……」",
-      "③ 回應另一面：「誠然，有人擔心……；然而，只要……／長遠而言……故無損上述立場。」",
-      "④ 總結重申：「總括而言，……因此我重申（與開首一致的立場）。」"
-    ],
-    tips:[
-      "善用「誠然……然而……」處理反方觀點，展現多角度思辨能力",
-      "檢查有否用齊題目提供的多則資料（如資料A及資料B）與個人所知時事例子",
-      "分段清晰：開首 → 論點一 → 論點二 → 駁論另一面 → 總結"
-    ]
-  }
+const TYPE_SHORT={
+  "數據題":["💡 先歸納「整體趨勢」或「最高／最低」，切忌只抄數字","📝 寫齊「年份＋數字＋單位（%／億）」，每點寫 2 句即可（不必解釋原因）"],
+  "指出／說明題":["💡 看清題目問甚麼（困難／關注／特徵），用自己話概括，勿只寫單詞","📝 用「第一項……是……根據資料……」開頭，每點 2–3 句即可"],
+  "解釋題":["💡 鎖定問「原因」定「影響」，推論勿跳步","📝 解釋句記得放進「課題概念詞」（每點獨立成段，約 3–4 句）"],
+  "討論題":["💡 正反兩面選不同角度（如經濟、民生、環境），篇幅要均衡","📝 用「正面而言……」及「然而在挑戰方面……」清晰分段"],
+  "建議題":["💡 對準資料痛點「對症下藥」，勿空談「加強教育」四字","📝 寫清「誰做＋具體措施＋怎樣解決該問題」（每項建議 3–4 句）"],
+  "看法／立場題":["💡 第一句鮮明表態（勿寫一半一半），全文立場前後一致","📝 必備「誠然……然而……」回應另一面，並結合資料與就你所知"]
 };
 function examTypeOf(q){
   const v=q.verb||"",s=q.q||"";
@@ -910,26 +811,18 @@ function examTypeOf(q){
 }
 function fmtCard(typeName,howText,opts){
   opts=opts||{};
-  const c=el("div","fmt-card"),steps=TYPE_FORMULA[typeName]||[["① 指出要點","#ffc2d4"],["② 引用資料及解釋","#b8ecaa"]],g=TYPE_GUIDE[typeName]||TYPE_GUIDE["解釋題"];
-  c.append(el("div","fmt-title","📌 【"+typeName+"】答題攻略與官方結構"));
+  const c=el("div","fmt-card"),steps=TYPE_FORMULA[typeName]||[["① 指出要點","#ffc2d4"],["② 引用資料及解釋","#b8ecaa"]],lines=TYPE_SHORT[typeName]||TYPE_SHORT["解釋題"];
+  c.append(el("div","fmt-title","📌 【"+typeName+"】答題公式"));
   const row=el("div","fmt-steps");
   steps.forEach(([txt,bg],i)=>{
     if(i)row.append(el("span","fmt-arr","➜"));
     const p=el("span","fmt-pill",txt);p.style.background=bg;row.append(p);
   });
   c.append(row);
-  if(howText)c.append(el("div",null,howText));
-  const det=el("details","fmt-detail");det.open=opts.open!==false;
-  det.append(el("summary",null,"💡 拆題思考・答題框架・取分要訣（按一下開／關）"));
-  const grid=el("div","fmt-grid");
-  [["🧭 思考方向",g.think],["📋 答題框架（每點結構）",g.frame],["📝 具體例子與要訣",g.tips]].forEach(([hd,arr])=>{
-    const b=el("div","fmt-box"),ul=el("ul");
-    b.append(el("strong",null,hd));
-    arr.forEach(item=>ul.append(el("li",null,item)));
-    b.append(ul);grid.append(b);
-  });
-  det.append(grid);c.append(det);
-  if(opts.chipRule!==false)c.append(el("div","fmt-rule","⌨️ 免打字按鈕用法：作答需寫成「完整句子」（不能只擺單詞）。先按旁邊的「句型／關鍵詞按鈕」填入骨架，再補幾個字連成通順句子即可！"));
+  const mini=el("div","fmt-mini");
+  lines.forEach(t=>mini.append(el("div",null,t)));
+  if(opts.chipRule!==false)mini.append(el("div",null,"⌨️ 免打字：按右邊「句型／關鍵詞」填入骨架，再補幾字成完整句"));
+  c.append(mini);
   return c;
 }
 function obDemoWrite(){
@@ -1076,9 +969,34 @@ function numberQ(x){
     const hit=m[0],v=parseFloat(hit),unit=hit.replace(/^[\d.]+/,""),dp=(hit.match(/\.(\d+)/)||["",""])[1].length;
     const wrong=[];[0.5,1.5,2,0.75,3].forEach(k=>{const s=(v*k).toFixed(dp);if(+s>0&&+s!==v&&!(unit==="%"&&+s>100)&&!wrong.includes(s+unit))wrong.push(s+unit)});
     const o=shuffle([hit,...wrong.slice(0,3)]);
-    return ABCD("回想新聞重點，空格應填甚麼？\n"+p.replace(hit,"＿＿"),o,o.indexOf(hit),p);
+    return Object.assign(ABCD("參考下方時事資料（或原文報道），空格應填哪項數據？\n"+p.replace(hit,"＿＿"),o,o.indexOf(hit),p),{mask:hit});
   }
   return null;
+}
+function newsLinks(x){
+  const list=x.src||[];if(!list.length)return null;
+  const row=el("div","news-links");
+  list.forEach(([n,u])=>{
+    if(/^https?:\/\//.test(u)){
+      const a=el("a","news-link","🔗 原文報道："+n+" ↗");a.href=u;a.target="_blank";a.rel="noopener";row.append(a);
+    }else if(n){
+      row.append(el("span","mute","📰 資料來源："+n));
+    }
+  });
+  return row.childNodes.length?row:null;
+}
+function newsSourceBox(x,maskStr){
+  const wrap=el("div","frame");wrap.style.background="#fffdf6";
+  wrap.append(el("strong",null,"📰 時事資料（"+x.d+"）："+x.h));
+  const ul=el("ul");
+  (x.p||[]).forEach(pt=>{
+    const txt=maskStr?pt.split(maskStr).join("【＿＿】"):pt;
+    ul.append(el("li",null,txt));
+  });
+  wrap.append(ul);
+  if(x.rows&&!maskStr){wrap.append(dataTable(x.rows));if(x.note)wrap.append(el("p","mute",x.note))}
+  const lnk=newsLinks(x);if(lnk)wrap.append(lnk);
+  return wrap;
 }
 function newsQs(x){
   const qs=[];
@@ -1155,8 +1073,11 @@ function newsPractice(x){
   const qs=newsQs(x),id=hash(x.d+x.h);let i=0,right=0;
   (function ask(){
     if(i>=qs.length){written();return}
-    const q=qs[i],box=el("div","card"),fb=el("div"),t=el("p",null,q.q);t.style.whiteSpace="pre-line";
-    box.append(el("p","mute","自動出題 "+(i+1)+"／"+qs.length),t);
+    const q=qs[i],box=el("div","card"),fb=el("div"),qbox=el("div","question");qbox.style.whiteSpace="pre-line";
+    qbox.append(el("strong",null,"問題 "+(i+1)+"／"+qs.length+"："),document.createTextNode(q.q));
+    box.append(el("p","mute","時事小測驗｜"+x.d),qbox);
+    if(i>0)box.append(newsSourceBox(x,q.mask));
+    else{const lnk=newsLinks(x);if(lnk)box.append(lnk)}
     const bs=q.opts.map((o,k)=>btn(o,"opt ans",()=>{
       bs.forEach(b=>b.disabled=true);bs[q.ans].classList.add("ok");const ok=k===q.ans;
       if(ok){right++;burst();tally("right");reward(3,"nq"+id+i)}else bs[k].classList.add("no");
@@ -1172,6 +1093,7 @@ function newsPractice(x){
       if(wq.length){
         const w=wq[k],box=el("div","card");
         if(wq.length>1){const r=el("div","row");wq.forEach((y,j)=>{const b=btn(y.type,j===k?"primary":"",()=>{k=j;draw()});b.setAttribute("aria-pressed",j===k);r.append(b)});box.append(r)}
+        const lnk=newsLinks(x);if(lnk)box.append(lnk);
         form(box,w,w.type,()=>reward(20,w.id,true));wrap.append(box);
       }
       wrap.append(btn("返回時事庫","opt",()=>go(6)));view.replaceChildren(wrap);
@@ -1227,7 +1149,7 @@ function news(){
         });
         ans.replaceChildren(wrapA);
       }),ans);
-      x.src.forEach(([n,u])=>{if(!/^https?:\/\//.test(u))return;const p=el("p","mute"),a=el("a",null,"原文："+n);a.href=u;a.target="_blank";a.rel="noopener";a.style.color="inherit";p.append(a);box.append(p)});
+      const lnk=newsLinks(x);if(lnk)box.append(lnk);
       wrap.append(box);
     });
     view.replaceChildren(wrap);
@@ -4594,8 +4516,7 @@ function topicPage(tid){
   if(t){
     const mc=el("div","card");mc.append(el("p","mute","選擇題闖關"),el("p",null,"用這個課題的選擇題打怪，贏資源和金幣。"),btn(" 開始闖關","opt",()=>{examBusy=true;guideBar();startRun(topicArea(t));scrollTo(0,0)}));wrap.append(mc);
     const news_=newsOfTopic(tid),c=el("div","card");c.append(el("p","mute","相關時事（近兩年，共 "+news_.length+" 則）"),el("p",null,"答題時可用「就我所知」引用這些例子。"));
-    news_.slice(0,8).forEach(x=>{const d=el("details","news"),s=el("summary"),ul=el("ul");s.append(el("span","mute",x.d+"　"),el("strong",null,x.h));x.p.forEach(p=>ul.append(el("li",null,p)));d.append(s,ul,btn("做小測驗","small primary",()=>{newsPractice(x);scrollTo(0,0)}));
-      (x.src||[]).forEach(([n,u])=>{if(!/^https?:\/\//.test(u))return;const p=el("p","mute"),a=el("a",null,"原文："+n);a.href=u;a.target="_blank";a.rel="noopener";p.append(a);d.append(p)});c.append(d)});
+    news_.slice(0,12).forEach(x=>{const d=el("details","news"),s=el("summary"),ul=el("ul");s.append(el("span","mute",x.d+"　"),el("strong",null,x.h));x.p.forEach(p=>ul.append(el("li",null,p)));d.append(s,ul);if(x.rows){d.append(dataTable(x.rows));if(x.note)d.append(el("p","mute",x.note))}const lnk=newsLinks(x);if(lnk)d.append(lnk);d.append(btn("做小測驗","small primary",()=>{newsPractice(x);scrollTo(0,0)}));c.append(d)});
     wrap.append(c);
   }
   view.replaceChildren(wrap);
@@ -6403,7 +6324,7 @@ function maybeStartOnboarding(){
 }
 
 async function loadThemeBanks(){
-  const v="20261207d",files=["./theme1_hk.json?v="+v,"./theme2_china.json?v="+v,"./theme3_global.json?v="+v];
+  const v="20261208a",files=["./theme1_hk.json?v="+v,"./theme2_china.json?v="+v,"./theme3_global.json?v="+v];
   const res=await Promise.allSettled(files.map(u=>fetch(u).then(r=>r.ok?r.json():Promise.reject(r.status))));
   const seenNews=new Set(NEWS.map(x=>x.d+"|"+x.h)),seenExam=new Set(EXAM.map(q=>q.id));
   res.forEach(item=>{
