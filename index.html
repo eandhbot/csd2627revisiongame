@@ -2440,7 +2440,9 @@ function mePage(){
     [[" 生命",p.hp,"地下城可承受的傷害"],[" 攻擊",p.atk,"答對時造成的傷害"],[" 防禦",p.def,"答錯時減少受傷"],[" 智慧",p.wis,"每次冒險可刪去錯誤選項的次數"]].forEach(([n,v,d])=>{const s=el("div","stat");s.append(el("div",null,n),el("strong",null,String(v)),el("div","mute",d));stats.append(s)});
     const more=el("details"),sum=el("summary",null,"查看能力（生命、攻擊、防禦、智慧）");more.append(sum,stats);head.replaceChildren(row,more);head.hidden=meTab<=2;
     const staff=!ONLINE||!!me&&(classData().teacher||classData().teacherName);
-    slot.replaceChildren(...(staff?[btn(ONLINE?" 老師後台":" 老師後台（試玩）","opt",()=>go(12))]:[]));
+    const uRep=ONLINE&&me&&!staff?unreadReplyCount():0;
+    const stuFb=ONLINE&&me&&!staff?[btn(ic("mailbox")+(uRep?" 查看老師評語（"+uRep+" 則新回覆！）":" 查看我交過的答案與老師評語"),uRep?"opt primary ob-glow":"opt",feedback)]:[];
+    slot.replaceChildren(...stuFb,...(staff?[btn(ONLINE?" 老師後台":" 老師後台（試玩）","opt",()=>go(12))]:[]));
   }
   function paint(){
     forging=false;[...tabs.children].forEach((b,k)=>{b.className=k===meTab?"primary":"";b.setAttribute("aria-pressed",k===meTab)});
@@ -4384,12 +4386,34 @@ function questRow(icon_,name,note,now,need,rewards,button){
   side.append(bar,el("div","mute",Math.min(now,need)+"／"+need),pay_,button);
   row.append(el("div","qicon",icon_),side);return row;
 }
+function teacherReplyCard(){
+  if(!ONLINE||!me||me.isTeacher||cls.teacher||cls.teacherName)return null;
+  const u=unreadReplyCount(),total=myAnsCache.length,replied=myAnsCache.filter(hasTeacherReply).length;
+  const c=el("div","card");c.dataset.sec="teacher-reply";
+  if(u>0){
+    c.style.border="3px solid #d97706";c.style.background="#fffbeb";
+    const latest=myAnsCache.find(x=>hasTeacherReply(x)&&!pet.got[fbKeyOf(x)]);
+    c.append(
+      el("p","mute",ic("mailbox")+" 老師新批改通知（有 "+u+" 份新回覆！）"),
+      el("p","nexttext","老師已批改你的作答！"+(latest?"最新批改：「"+latest.q.slice(0,36)+(latest.q.length>36?"……":"")+"」":"")),
+      btn(ic("eyes")+" 立即查看老師評分與評語 →","opt primary big ob-glow",feedback)
+    );
+    return c;
+  }
+  c.append(
+    el("p","mute",ic("mailbox")+" 我交過的答案與老師評語"),
+    el("p",null,total?"已提交 "+total+" 份作答（老師已批改 "+replied+" 份"+(total>replied?"，"+(total-replied)+" 份待批改":"")+"）。":"完成「操卷」或「寫作」後按「交給老師」，即可在這裏查看老師的分層評分與評語。"),
+    btn(ic("mailbox")+" 查看我交過的答案"+(total?"（"+replied+"／"+total+" 已批改）":""),"opt",feedback)
+  );
+  return c;
+}
 function tasksPage(){
   stopTimer();stopPoll();rollDay();
   const wrap=el("div");view.replaceChildren(wrap);let ticks=0;
   function paint(){
     if(!wrap.isConnected)return;
-    const d=classData(),out=[],done_=DAILIES.filter(t=>pet.got["d:"+t.id]).length;
+    const d=classData(),out=[],done_=DAILIES.filter(t=>pet.got["d:"+t.id]).length,uRep=unreadReplyCount(),rc_=teacherReplyCard();
+    if(rc_&&uRep>0)out.push(rc_);
     out.push(nextCard(paint));
     const guideCard=el("div","card");
     guideCard.append(el("p","mute","新手必看｜唔知點開始？跟住呢 3 步就得："));
@@ -4409,6 +4433,7 @@ function tasksPage(){
     const wc_=weakSummaryCard();if(wc_)out.push(wc_);
     const nt_=cleanNotice(d.notice);
     if(nt_)out.push(el("div","frame"," 老師公告："+nt_));
+    if(rc_&&uRep===0)out.push(rc_);
     if(ONLINE&&!me){const c=el("div","card");c.append(el("p",null,"登入後，進度才會儲存，亦可以接老師的任務。"),btn("登入／開帳戶","opt primary",()=>login(tasksPage)));out.push(c)}
     const daily=el("div","card");daily.dataset.sec="daily";daily.append(el("p","mute","今日任務　"+done_+"／"+DAILIES.length));
     DAILIES.forEach(t=>{
@@ -4442,7 +4467,12 @@ function tasksPage(){
   }
   async function tick(){
     stopPoll();if(!wrap.isConnected)return;
-    if(!document.hidden){const before=JSON.stringify(cls);await loadClass();if(me&&ticks++%3===0)await claimRewards().catch(()=>{});if(wrap.isConnected&&before!==JSON.stringify(cls))paint()}
+    if(!document.hidden){
+      const before=JSON.stringify(cls),beforeAns=JSON.stringify(myAnsCache);
+      await loadClass();
+      if(me&&!me.isTeacher&&(!myAnsLoaded||ticks++%3===0))await claimRewards().catch(()=>{});
+      if(wrap.isConnected&&(before!==JSON.stringify(cls)||beforeAns!==JSON.stringify(myAnsCache)))paint();
+    }
     if(wrap.isConnected){stopPoll();poll=setTimeout(tick,POLL*2+Math.random()*5000)}
   }
   ensureBaselines();paint();
@@ -5595,7 +5625,10 @@ const GAS_EXEC=(()=>{
 })();
 const ONLINE=HAS_GAS||/^https:\/\/script\.google\.com\//.test(GAS_EXEC);
 const POLL=15000;
-let me=null,poll=null,syncTimer=null,newsError="",newsLoaded=false,newsLoading=false;
+let me=null,poll=null,syncTimer=null,newsError="",newsLoaded=false,newsLoading=false,myAnsCache=[],myAnsLoaded=false;
+const hasTeacherReply=x=>!!(x&&(x.note||x.score));
+const fbKeyOf=x=>"fb:"+hash(x.t+x.q+(x.score||"")+"|"+(x.note||""));
+const unreadReplyCount=()=>pet?myAnsCache.filter(x=>hasTeacherReply(x)&&!pet.got[fbKeyOf(x)]).length:0;
 try{if(ONLINE)me=JSON.parse(sessionStorage.getItem("cs-me"))}catch(e){}
 function friendlyNetErr(e){
   const m=String((e&&e.message)||e||"");
@@ -5628,7 +5661,11 @@ function pushState(){clearTimeout(syncTimer);syncTimer=null;if(!me)return Promis
 if(ONLINE)document.addEventListener("visibilitychange",()=>{if(document.hidden&&me&&snapshot()!==lastSent)pushState()});
 function acct(){
   const a=document.getElementById("acct");a.replaceChildren();if(!ONLINE)return;
-  if(me){a.append(el("span","mute"," "+(me.className?me.className+"・":"")+me.n+"　"),btn("老師評語","small",feedback),btn("登出","small",logout))}
+  if(me){
+    const u=!me.isTeacher?unreadReplyCount():0;
+    const fbBtn=btn(ic("mailbox")+(u?" 老師評語（"+u+" 則新！）":" 老師評語"),u?"small primary ob-glow":"small",feedback);
+    a.append(el("span","mute"," "+(me.className?me.className+"・":"")+me.n+"　"),...(!me.isTeacher?[fbBtn]:[]),btn("登出","small",logout));
+  }
   else a.append(btn("登入／開帳戶（上排行榜）","small primary",()=>login()));
 }
 let forceOut=false;
@@ -5636,7 +5673,7 @@ async function logout(){
   clearTimeout(syncTimer);syncTimer=null;
   try{await sendState();clearTimeout(syncTimer);syncTimer=null;forceOut=false}
   catch(e){if(!forceOut){forceOut=true;toast(el("span",null,"未能儲存進度；再按登出會放棄未儲存的部分"));return}forceOut=false}
-  me=null;done=[];draft={};pet=newPet();owner="";isle=null;cls=emptyClass();newsLoaded=false;newsError="";clearDrafts();save();
+  me=null;done=[];draft={};pet=newPet();owner="";isle=null;cls=emptyClass();newsLoaded=false;newsError="";myAnsCache=[];myAnsLoaded=false;clearDrafts();save();
   try{sessionStorage.removeItem("cs-me");localStorage.removeItem("cs-built")}catch(e){}closeModal();acct();go(9);toast(el("span",null,"已登出"));
 }
 function login(after){
@@ -5650,7 +5687,7 @@ function login(after){
     try{
       const codeIn=c.value.trim();
       const r=await api("join",codeIn,n.value.trim(),p.value);
-      me={n:r.name,pin:p.value,code:codeIn,classCode:r.classCode||codeIn,className:r.className||"",isTeacher:!!r.isTeacher};cls=emptyClass();
+      me={n:r.name,pin:p.value,code:codeIn,classCode:r.classCode||codeIn,className:r.className||"",isTeacher:!!r.isTeacher};cls=emptyClass();myAnsCache=[];myAnsLoaded=false;
       try{localStorage.setItem("cs-last-code",codeIn)}catch(e){}
       const remote=r.state;
       if(owner&&owner!==r.name){done=[];draft={};pet=newPet();clearDrafts()}
@@ -5718,13 +5755,53 @@ function takeRewards(rows){
   let n=0;rows.forEach(x=>{const key="t:"+hash(x.t+x.q+x.a);if(x.bonus>0&&!pet.got[key]){pet.got[key]=1;n+=x.bonus}});
   if(n){pet.k+=n;pet.xp+=n*3;save();burst(true);toast(el("span",null,"老師獎勵"),amount("crystal","+"+n),amount("xp","+"+n*3))}return n;
 }
-async function claimRewards(){const r=await api("myAnswers",me);return takeRewards(r.rows)}
+async function claimRewards(){
+  if(!ONLINE||!me||me.isTeacher)return 0;
+  const r=await api("myAnswers",me);
+  myAnsCache=r.rows||[];myAnsLoaded=true;
+  const n=takeRewards(myAnsCache);
+  acct();
+  return n;
+}
 async function feedback(){
   stopTimer();stopPoll();show(el("p",null,"讀取中……"));
   try{
-    const r=await api("myAnswers",me),list=r.rows;takeRewards(list);
-    show(el("h2",null,"我交過的答案"),...(list.length?list.map(x=>{const d=el("div","frame");d.style.margin="8px 0";const a=el("p",null,x.a);a.style.whiteSpace="pre-line";d.append(el("strong",null,x.q),el("p","mute",x.t+"｜格式提示 "+x.check),a);if(x.score)d.append(el("p","fb good","老師評分（考評局分層）："+x.score));d.append(el("div","fb "+(x.note?"good":"bad"),x.note?"老師評語："+x.note:"老師未回覆"));if(x.bonus>0){const g=el("p");g.append("老師獎勵：",amount("crystal",x.bonus));d.append(g)}return d}):[el("p","mute","暫時沒有紀錄。")]),btn("返回","opt",()=>go(level)));
-  }catch(e){show(el("div","fb bad",e.message),btn("返回","opt",()=>go(level)))}
+    const r=await api("myAnswers",me),list=r.rows||[];
+    myAnsCache=list;myAnsLoaded=true;
+    takeRewards(list);
+    const fresh=new Set();
+    list.forEach(x=>{if(hasTeacherReply(x)){const fk=fbKeyOf(x);if(!pet.got[fk]){fresh.add(fk);pet.got[fk]=1}}});
+    if(fresh.size){save();acct()}
+    const repliedCnt=list.filter(hasTeacherReply).length;
+    show(
+      el("h2",null,ic("mailbox")+" 我交過的答案與老師評語"),
+      el("p","mute",list.length?"共提交 "+list.length+" 份作答｜老師已批改 "+repliedCnt+" 份":"暫時還沒有提交過作答。完成「操卷」或「寫作」後按「交給老師」，老師批改後便會顯示在這裏！"),
+      ...(list.length?list.map((x,idx)=>{
+        const isNew=fresh.has(fbKeyOf(x)),replied=hasTeacherReply(x);
+        const d=el("div","card");d.style.margin="12px 0";
+        if(isNew)d.style.border="3px solid #d97706";
+        const hd=el("div");
+        if(isNew){const badge=el("span","tag",ic("sparkle")+" 新批改！");badge.style.background="#ffe27a";badge.style.marginRight="6px";hd.append(badge)}
+        hd.append(el("strong",null,x.q));
+        d.append(hd,el("p","mute","提交時間："+x.t+"｜格式提示："+x.check));
+        if(x.score)d.append(el("div","fb good",ic("medal")+" 老師評分（考評局分層）："+x.score));
+        if(x.note){
+          const nb=el("div","fb good");nb.style.whiteSpace="pre-line";
+          nb.append(el("strong",null,ic("teacher")+" 老師評語："),el("div",null,x.note));
+          d.append(nb);
+        }else if(!x.score){
+          d.append(el("div","frame",ic("hourglass")+" 等待老師批改中"));
+        }
+        if(x.bonus>0){const g=el("div","loot");g.append(el("strong",null,"老師獎勵："),amount("crystal","+"+x.bonus),amount("xp","+"+x.bonus*3));d.append(g)}
+        const ansDet=el("details","src-box");ansDet.open=isNew||idx===0||!replied;
+        const a=el("p",null,x.a);a.style.whiteSpace="pre-line";
+        ansDet.append(el("summary",null,ic("doc")+" 查看我提交的答案"),a);
+        d.append(ansDet);
+        return d;
+      }):[]),
+      btn("← 返回","opt primary",()=>go(level))
+    );
+  }catch(e){show(el("div","fb bad",e.message),btn("← 返回","opt",()=>go(level)))}
 }
 function mergeNews(r){
   (r.concepts||[]).forEach(([k,m,w])=>{if(k&&!G[k])G[k]=[m,w.length?w:[k]]});
@@ -6728,7 +6805,7 @@ async function loadThemeBanks(){
 (async function bootApp(){
   pet=cleanPet(saved.pet);startIcons();hookHelp();navInit();acct();
   await loadThemeBanks();
-  go(9);loadNews();
+  go(9);loadNews();if(ONLINE&&me&&!me.isTeacher)claimRewards().catch(()=>{});
   if(ONLINE&&!me){nav.classList.add("no-stick");login(()=>{if(!maybeStartOnboarding()){firstTour();go(9)}})}
   else{if(!ONLINE||me)maybeStartOnboarding();if(!obActive())firstTour()}
   scrollTo(0,0);requestAnimationFrame(()=>scrollTo(0,0));
