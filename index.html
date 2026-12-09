@@ -669,7 +669,7 @@ let level=0;
 function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text instanceof Node)n.append(text);else if(text!=null)n.textContent=text;return n}
 function btn(text,cls,fn){const b=el("button",cls,text);b.type="button";b.onclick=fn;return b}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-const MENU=[["\n今日",9],["\n打基礎",14],["\n操卷",13],["\n冒險",10],["\n小島",8],["\n我的",11]];
+const MENU=[["\n今日",9],["\n基本功",14],["\n操卷",13],["\n冒險",10],["\n小島",8],["\n我的",11]];
 function chrome(){
   hud();
   const ob=obActive(),study=isStudy(level),on=i=>i===14?study||level===6||level===14:i===10?level===10||level===7:i===11?level===11||level===12:level===i;
@@ -768,9 +768,11 @@ function quiz(list,lv,ask){
           if(missed){queue.push(item);retried.add(item)}else{n++;if(!retried.has(item))first++}
           if(obActive()===2){
             pet.got["ob:q1"]=1;save();
-            fb.replaceChildren(el("div","fb good"," 正確！"+C[ans].t+"："+C[ans].m),btn("下一步：體驗免打字寫作 →","opt primary ob-glow",()=>obGo(3)));
+            fb.replaceChildren(...qFbNodes(true," 正確！",{why:C[ans].t+"："+C[ans].m}),btn("下一步：體驗免打字寫作 →","opt primary ob-glow",()=>obGo(3)));
           }else{
-            fb.replaceChildren(el("div","fb good"," 正確！"+C[ans].t+"："+C[ans].m+(missed?"（由於剛才曾試錯，此題已排到隊尾稍後重溫一次，下次一擊揀對即計分！）":"")),btn("下一題 →","opt primary",draw));
+            const okBox=el("div","fb good");
+            okBox.append(el("strong",null," 正確！"),...(missed?[el("div","mute",ic("point")+" 由於剛才曾試錯，此題已排到隊尾稍後重溫一次，下次一擊揀對即計分！")]:[]));
+            fb.replaceChildren(okBox,diffBox(C[ans].t+"："+C[ans].m,ic("openbook")+" 解釋"),btn("下一題 →","opt primary",draw));
           }
         }else{
           missed=true;b.disabled=true;b.classList.add("no");logConfuse(C[ans].t,C[k].t);
@@ -1219,7 +1221,7 @@ function newsPractice(x){
     const bs=q.opts.map((o,k)=>btn(o,"opt ans",()=>{
       bs.forEach(b=>b.disabled=true);bs[q.ans].classList.add("ok");const ok=k===q.ans;
       if(ok){right++;burst();tally("right");reward(3,"nq"+id+i)}else bs[k].classList.add("no");
-      i++;fb.replaceChildren(el("div","fb "+(ok?"good":"bad"),(ok?" 正確。":" 看看正確答案。")+q.why),btn("繼續","opt primary",ask));
+      i++;fb.replaceChildren(...qFbNodes(ok,ok?" 正確！":" 正確答案是「"+q.opts[q.ans]+"」。",q),btn("繼續","opt primary",ask));
     }));
     box.append(...bs,fb,btn("返回時事庫","opt",()=>go(6)));view.replaceChildren(box);
   })();
@@ -1374,7 +1376,7 @@ function basePage(){
   /* 建議：先做未完成的本課題，否則下一個未完成的課題 */
   const now=baseStars(baseId())<STUDY.length?topicOf(baseId()):TOPICS.find(t=>baseStars(t.id)<STUDY.length)||topicOf(baseId()),step=nextStep(now.id);
   const go_=btn(" "+(baseStars(now.id)?"繼續":"開始")+"："+now.no+" "+now.short+" "+LEVELS[step],"opt primary big",()=>pickTopic(now.id,step));go_.id="base-next";
-  head.append(el("h2",null,"打好基礎"),go_,el("p","mute","或者在下面揀任何一個課題。全部星星 "+total+"／"+TOPICS.length*STUDY.length));wrap.append(head);
+  head.append(el("h2",null,"基本功"),go_,el("p","mute","或者在下面揀任何一個課題。全部星星 "+total+"／"+TOPICS.length*STUDY.length));wrap.append(head);
   const wc=weakSummaryCard();if(wc)wrap.append(wc);
   const grid=el("div","cols");
   Object.entries(THEMES).forEach(([th,name])=>{const c=el("div","card theme-"+(th==="港"?"hk":th==="國"?"cn":"wd"));c.append(el("p","mute",name));
@@ -2729,7 +2731,7 @@ function islandPage(){
   const canBuild=d=>!ONLINE||!!me&&(me.n===d.teacher||classData().role==="建築師"||!d.architect);
   const shortOf=(d,i)=>[0,1].map(k=>Math.max(0,d.costs[i][k]-d.got[i][k]-(d.stock||[0,0])[k]));
   const needOf=(d,i)=>[0,1].map(k=>Math.max(0,d.costs[i][k]-d.got[i][k]));
-  const collect=()=>{const r=el("div","row");r.append(btn("打基礎收集材料","small primary",()=>{closeModal();go(14);scrollTo(0,0)}),btn("去地下城冒險","small",()=>{closeModal();go(10);scrollTo(0,0)}));return r};
+  const collect=()=>{const r=el("div","row");r.append(btn("練基本功收集材料","small primary",()=>{closeModal();go(14);scrollTo(0,0)}),btn("去地下城冒險","small",()=>{closeModal();go(10);scrollTo(0,0)}));return r};
   function siteSheet(i){
     const d=isleData();if(!d)return;
     const b=BUILDINGS[i],done_=builtAt(d,i),open=regionOpen(d,regionOf(i)),top=el("div","site-top"),text=el("div","site-body"),nodes=[top];
@@ -2866,7 +2868,7 @@ function islandPage(){
     }
     function feed(n){
       if(evo)return;
-      n=Math.min(n,pet.fruit);if(!n){say="沒有能量果了。去打基礎、操卷或冒險吧！";text();return}
+      n=Math.min(n,pet.fruit);if(!n){say="沒有能量果了。去練基本功、操卷或冒險吧！";text();return}
       const before=stageOf(pet.grown);
       if(!pet.el&&stageOf(pet.grown+n)>=HATCH){say="蛋快要孵化了！先在下面揀一個屬性。";text();choose.scrollIntoView({block:"center"});return}
       pet.fruit-=n;pet.grown+=n;tally("feed");mood=16;
@@ -3568,8 +3570,8 @@ function talkQuiz(w,title,pic,pool,k,onRight){
   const q=pool[k%pool.length],fb=el("div");
   const bs=q.opts.map((o,i)=>btn(o,"opt ans",()=>{
     bs.forEach(b=>b.disabled=true);bs[q.ans].classList.add("ok");const ok=i===q.ans;
-    if(ok){burst();tally("right");onRight();fb.replaceChildren(el("div","fb good",ic("check")+" 答對了！"+(q.why?"解釋："+q.why:"")),btn("繼續探險","opt primary",w.hide))}
-    else{bs[i].classList.add("no");fb.replaceChildren(el("div","fb bad",ic("cross")+" 正確答案是「"+q.opts[q.ans]+"」。"+(q.why?"解釋："+q.why:"")),btn("再試另一題","opt primary",()=>talkQuiz(w,title,pic,pool,k+1+Math.floor(Math.random()*(pool.length-1||1)),onRight)))}
+    if(ok){burst();tally("right");onRight();fb.replaceChildren(...qFbNodes(true,ic("check")+" 答對了！",q),btn("繼續探險","opt primary",w.hide))}
+    else{bs[i].classList.add("no");fb.replaceChildren(...qFbNodes(false,ic("cross")+" 正確答案是「"+q.opts[q.ans]+"」。",q),btn("再試另一題","opt primary",()=>talkQuiz(w,title,pic,pool,k+1+Math.floor(Math.random()*(pool.length-1||1)),onRight)))}
     w.refresh();
   }));
   w.say(title,pic,textP(q.q,"qtext"),...bs,fb);
@@ -4259,8 +4261,8 @@ function battle(cfg){
         if(f.hp<=0)run.i++;
         nextQ();card.scrollIntoView({block:"start"});
       });
-      fb.replaceChildren(el("div","fb "+(ok?"good":"bad"),msg+" "+q.why));
-      if(tip)fb.append(el("div","frame"," 怪獸弱點："+tip));
+      fb.replaceChildren(...qFbNodes(ok,msg,q));
+      if(tip)fb.append(diffBox(tip,ic("bulb")+" 怪獸弱點"));
       fb.append(go_);
       /* 動畫播放時先鎖住「繼續」，讓視線回到上方戰鬥畫面 */
       if(!calm()){go_.disabled=true;go_.classList.add("wait");go_.textContent="看上面的戰鬥動畫…";const t0=Date.now();(function wait(){if(!go_.isConnected)return;if((anim||queue.length)&&Date.now()-t0<3200){setTimeout(wait,120);return}go_.disabled=false;go_.classList.remove("wait");go_.textContent="繼續";answers.classList.remove("watch")})()}else answers.classList.remove("watch");
@@ -4419,7 +4421,7 @@ function tasksPage(){
     guideCard.append(el("p","mute","新手必看｜唔知點開始？跟住呢 3 步就得："));
     const gRow=el("div","row");
     [
-      ["① 打基礎","學概念、持份者、資料偵探、反思",()=>go(14)],
+      ["① 基本功","學概念、持份者、資料偵探、反思",()=>go(14)],
       ["② 操卷","分步寫 4／6／8 分題交給老師",()=>{examTopic=null;go(13)}],
       ["③ 冒險／換衫","賺金幣買時裝、裝備與起公民島",()=>go(10)]
     ].forEach(([t,sub,fn])=>{
@@ -5134,7 +5136,7 @@ function paperSet(i){
     c.append(el("p","mute","（請參照上方資料A、B、C作答）"),qb);
     const order=shuffle(m.opts.map((o,n)=>n)),bs=order.map(n=>btn(m.opts[n],"opt ans",()=>{const ok=n===m.ans,mine=bs[order.indexOf(n)];bs.forEach(b=>b.disabled=true);bs[order.indexOf(m.ans)].classList.add("ok");if(!ok)mine.classList.add("no");
       if(ok){tally("right");if(!pet.got[key]){pet.got[key]=1;gain({xp:5,w:3})}}
-      fb.replaceChildren(el("div","fb "+(ok?"good":"bad"),(ok?" 答對，得 1 分。":" 未答對。")+"解釋："+m.why));if(!ok)fb.append(btn("再做一次","small",()=>{bs.forEach(b=>{b.disabled=false;b.classList.remove("ok","no")});fb.replaceChildren()}))}));
+      fb.replaceChildren(...qFbNodes(ok,ok?" 答對，得 1 分。":" 正確答案是「"+m.opts[m.ans]+"」。",m));if(!ok)fb.append(btn("再做一次","small",()=>{bs.forEach(b=>{b.disabled=false;b.classList.remove("ok","no")});fb.replaceChildren()}))}));
     c.append(...bs,fb);wrap.append(c);
   });
   {
@@ -5163,12 +5165,12 @@ function paperSet(i){
 }
 /* ===== 清晰指示、第一次教學，以及讓人持續回來的目標 ===== */
 const GUIDES={0:"想想概念詞的意思，再揭曉解釋",1:"看例子，按正確的概念詞",2:"看句子，按詞語填入空格",3:"一步一步學怎樣寫答案",4:"按次序點選句子，砌出答案",15:"先找出答案的問題，再改寫那一句",5:"每格寫一句，然後自動批改",6:"揀一則新聞看重點，再做小測驗",7:"和同學比賽答題速度",
-  9:"按黃色大按鈕，做今天最重要的一件事",10:"揀一個地方按「進入」，答對就打怪",12:"老師後台",14:"揀一個課題打好基礎",13:"揀課題，或按黃色按鈕做建議題目"};
+  9:"按黃色大按鈕，做今天最重要的一件事",10:"揀一個地方按「進入」，答對就打怪",12:"老師後台",14:"揀一個課題練好基本功",13:"揀課題，或按黃色按鈕做建議題目"};
 let examBusy=false;
 function guideBar(){paintHelp()}
 /* 第一次進入：先講清楚這個遊戲的目的 */
 const AIMS=[
-  ["bluebook","打好基礎","看懂概念，一步一步學寫答案。"],
+  ["bluebook","練好基本功","看懂概念，一步一步學寫答案。"],
   ["memo","練習不同題型","選擇、填充，以及 4、6、8 分長問答。"],
   ["key","熟悉關鍵詞彙","認詞、配對，做多幾次便記得。"],
   ["target","溫習衝刺，備戰 DSE","每天做任務，再用模擬考試練速度。"],
@@ -5178,7 +5180,7 @@ const TD={1:[{lv:9},{lv:14},{lv:13},{lv:6}],2:[{lv:7},{lv:10},{lv:9}],3:[{lv:8,i
 const tl=a=>step=>{const ul=el("ul","aims");a.forEach(([i,t,d],k)=>{const li=el("li"),box=el("div"),dest=(TD[step]||[])[k];box.append(el("strong",null,t),el("span",null,d));li.append(pico(i,"big"),box);if(dest)li.append(btn("去看看 →","small",()=>tourGo(dest,step)));ul.append(li)});return ul};
 const TOUR=[
   ["歡迎來到「公民科闖關」！","玩這個遊戲，是為了幫你：",()=>{const ul=el("ul","aims");AIMS.forEach(([i,t,d])=>{const li=el("li"),box=el("div");li.dataset.aim=t;box.append(el("strong",null,t),el("span",null,d));li.append(pico(i,"big"),box);ul.append(li)});return ul}],
-  ["學習：打好基礎","每天的學習從這裏開始：",tl([["house","今日","最重要的任務和連續學習日都在這裏，每天先看一眼。"],["bluebook","打基礎","認詞、配例子、填句子、答題教室、砌答案、改錯、自己寫，一步一步學。"],["scroll","操卷","練習 4、6、8 分長問答，寫完有範例對照。"],["news","時事庫","把真實新聞連到課題概念，練習用資料作答。"]])],
+  ["學習：基本功","每天的學習從這裏開始：",tl([["house","今日","最重要的任務和連續學習日都在這裏，每天先看一眼。"],["bluebook","基本功","認詞、配例子、填句子、答題教室、砌答案、改錯、自己寫，一步一步學。"],["scroll","操卷","練習 4、6、8 分長問答，寫完有範例對照。"],["news","時事庫","把真實新聞連到課題概念，練習用資料作答。"]])],
   ["挑戰與冒險","學完便來試試身手：",tl([["trophy","挑戰賽","概念快鬥、知識快問、答題偵探，可以和同學比賽、上排行榜。"],["swords","冒險","進入地下城答題打怪，也可以和全班一起打首領。"],["gift","資源和獎勵","答對可得經驗、金幣、能量果、木材和水晶。"]])],
   ["公民島","全班一起建設的小島：",tl([["island","建造","把木材和水晶捐到倉庫，全班合力建成 20 座建築。"],["star","全班加成","每座建築建成後，全班都有加成，例如金幣或經驗。"],["compass","開放新地區","建得越多，探險地區越多。"]])],
   ["我的家、精靈和班寵","可愛的夥伴：",tl([["house","我的家","用裝飾佈置自己的家，也可以去參觀同學的家。"],["egg","精靈","揀屬性，用能量果餵牠孵化和進化，精靈越高級，你越強。"],["heart","班寵","全班共有的寵物：每人每天最多餵 30 顆能量果，一起把牠養大，每個階段都有獎勵。"]])],
@@ -5572,7 +5574,7 @@ function teacherPage(){
     const b=data.boss,start_=btn("開設新首領","opt",()=>{if(!sure){sure=true;start_.textContent="再按一次：舊首領進度會重新開始";return}run("boss",{name:bname.value.trim()||"混淆魔王",hp:Math.max(50,Math.min(100000,+bhp.value||3000))},"新首領出現了！").then(()=>scrollTo(0,0))});
     panel.replaceChildren(
       el("h2",null,"本週重點課題"),
-      el("p","mute","指定後，全班學生的「今日 → 本週課題挑戰」、「下一步建議題目」及「打基礎」預設課題都會對準該課。"),
+      el("p","mute","指定後，全班學生的「今日 → 本週課題挑戰」、「下一步建議題目」及「基本功」預設課題都會對準該課。"),
       ...field("選擇本週課題",wkSel),
       btn("儲存本週課題","opt primary",()=>{
         const picked=wkSel.value,tp=picked&&topicOf(picked);
@@ -5863,7 +5865,7 @@ function liveBoard(){
 /* ===== 每個功能的玩法指示 ===== */
 /* 鍵: [標題, [[圖示, 一步], ...]] */
 const HELP={
-base:["「打好基礎」怎樣玩",[["map","揀一個課題，十個課題都可以練習。"],["bluebook","每個課題有十關：認詞、配例子、填句子、答題教室、砌答案、改錯、自己寫、持份者、資料偵探、兩難反思。"],["star","每完成一關得一顆星和獎勵。"],["news","最下面的「時事庫」有近兩年的新聞。"]]],
+base:["「基本功」怎樣玩",[["map","揀一個課題，十個課題都可以練習。"],["bluebook","每個課題有十關：認詞、配例子、填句子、答題教室、砌答案、改錯、自己寫、持份者、資料偵探、兩難反思。"],["star","每完成一關得一顆星和獎勵。"],["news","最下面的「時事庫」有近兩年的新聞。"]]],
 today:["「今日」怎樣用",[["point","先按最上面的黃色大按鈕，它會帶你做今天最重要的一件事。"],["done","每日任務：做完按「領取獎勵」。夠 3 項可以開寶箱。"],["fire","連續學習：每天寫 1 條長問答或領 1 項任務，日數就會增加。"],["trophy","本週課題：一星期寫 2 條指定課題，有專屬獎勵。"],["star","闖關之路：操卷星星夠數，按「領取」拿禮物。"],["news","漂流瓶：每天一則時事，看完做小測驗。"]]],
 exam:["「操卷」怎樣玩",[["map","揀一個課題（也可以按黃色按鈕做建議題目）。"],["memo","揀一條題目：先做 4 分，再做 6 分，最後挑戰 8 分。"],["compass","不會寫就按「跟住做」，一步一步教你。"],["star","寫完按交卷，得 1 至 3 顆星和獎勵。"]]],
 paper:["「模擬卷」怎樣玩",[["map","揀一大題：國家參與國際事務、經濟全球化或資訊素養。"],["memo","先讀資料A、B、C，再由 (a) 順序做。"],["compass","選擇題和 2 分題即時批改；4 分以上按「跟住做」或「模擬考試」。"],["star","長答題交卷後得 1 至 3 顆星，再返回模擬卷做下一題。"]]],
@@ -5997,8 +5999,10 @@ function conceptQ([text,ans,C=CONCEPTS]){
   const rival=pool.filter(i=>pairsOf(C[ans].t).some(([o])=>o===C[i].t));
   let pick=rival.length?[shuffle(rival)[0]]:[];
   pick=pick.concat(shuffle(pool.filter(i=>!pick.includes(i)))).slice(0,3);
-  const o=shuffle([ans,...pick]),diff=rival.length?(pairsOf(C[ans].t).find(([x])=>pick.some(i=>C[i].t===x))||[])[1]:"";
-  return ABCD(text,o.map(i=>C[i].t),o.indexOf(ans),C[ans].t+"："+C[ans].m+(diff?"（注意分辨："+diff+"）":""));
+  const o=shuffle([ans,...pick]),hitPair=rival.length?pairsOf(C[ans].t).find(([x])=>pick.some(i=>C[i].t===x)):null;
+  const q=ABCD(text,o.map(i=>C[i].t),o.indexOf(ans),C[ans].t+"："+C[ans].m);
+  if(hitPair){q.diff=hitPair[1];q.diffPair=[C[ans].t,hitPair[0]]}
+  return q;
 }
 const PACKS=[
 {name:"概念快鬥",secs:20,make:()=>shuffle([...MATCH,...FILL]).slice(0,8).map(conceptQ)},
@@ -6041,7 +6045,7 @@ function question(q,head,secs,done){
   function finishQ(k){
     if(over)return;over=true;const t=left();stopTimer();const ok=k===q.ans&&t>0;
     bs.forEach(b=>b.disabled=true);bs[q.ans].classList.add("ok");if(!ok&&k>=0){bs[k].classList.add("no");if(G[q.opts[q.ans]]&&G[q.opts[k]])logConfuse(q.opts[q.ans],q.opts[k])}if(ok){burst();tally("right")}
-    done(ok,t,(msg,nextFn)=>{fb.replaceChildren(el("div","fb "+(ok?"good":"bad"),msg+" "+q.why),btn("繼續","opt primary",nextFn))});
+    done(ok,t,(msg,nextFn)=>{fb.replaceChildren(...qFbNodes(ok,msg,q),btn("繼續","opt primary",nextFn))});
   }
   const tick=()=>{if(!info.isConnected){stopTimer();return}const now=Date.now();if(helpPause())end+=now-last;last=now;info.textContent=" 剩餘 "+left()+" 秒";bar.style.width=Math.max(0,(end-Date.now())/(secs*10))+"%";clock.classList.toggle("low",left()<=5);if(!left())finishQ(-1)};
   tick();timer=setInterval(tick,250);
@@ -6196,6 +6200,15 @@ function diffBox(diff,head){
   wrap.append(...diffSegs(diff));
   return wrap;
 }
+function qFbNodes(ok,msg,q){
+  const out=[el("div","fb "+(ok?"good":"bad"),msg)];
+  if(q&&q.why)out.push(diffBox(q.why,ic("openbook")+" 解釋"));
+  if(q&&q.diff){
+    const hd=ic("bulb")+" 注意分辨"+(q.diffPair?"：「"+q.diffPair[0]+"」 vs 「"+q.diffPair[1]+"」":"");
+    out.push(diffBox(q.diff,hd));
+  }
+  return out;
+}
 function pairBox(term){
   const list=pairsOf(term);if(!list.length)return null;
   const wrap=el("div","diff-box");
@@ -6315,7 +6328,7 @@ function practicePair(a,b){
     [0,1].forEach(k=>{
       const bt=btn(C[k].t,"opt ans",()=>{
         wrap.querySelectorAll(".ans").forEach(x=>x.disabled=true);
-        if(k===ans){bt.classList.add("ok");okCnt++;burst();fb.replaceChildren(el("div","fb good",ic("check")+" 正確！"+C[ans].t+"："+C[ans].m),btn("下一題 →","opt primary",()=>{idx++;step()}))}
+        if(k===ans){bt.classList.add("ok");okCnt++;burst();fb.replaceChildren(...qFbNodes(true,ic("check")+" 正確！",{why:C[ans].t+"："+C[ans].m}),btn("下一題 →","opt primary",()=>{idx++;step()}))}
         else{bt.classList.add("no");logConfuse(C[ans].t,C[k].t);fb.replaceChildren(el("div","fb bad",ic("cross")+" 這題應選「"+C[ans].t+"」。"),...(diff?[diffBox(diff,ic("bulb")+" 分辨貼士")]:[]),btn("下一題 →","opt primary",()=>{idx++;step()}))}
       });
       wrap.append(bt);
@@ -6347,7 +6360,7 @@ function weakTab(panel,repaint){
   const wm=topWriteMiss(),cm=topConfuse(),list=[el("h2",null,ic("magnify")+" 我的學習盲點報告")];
   if(!wm.length&&!cm.length){
     list.push(el("p",null,"暫時還沒有失分或混淆紀錄。去做幾題「配例子」、「改錯」或「操卷」，系統便會自動幫你找出需要加強的地方！"),
-      btn("去打基礎 →","opt primary",()=>go(14)));
+      btn("去練基本功 →","opt primary",()=>go(14)));
     panel.replaceChildren(...list);return;
   }
   list.push(el("p","mute","系統根據你在選擇題揀錯的概念，以及寫作題未通過的項目，整理出最值得優先改善的盲點："));
